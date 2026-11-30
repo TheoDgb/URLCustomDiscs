@@ -1,0 +1,76 @@
+name: URLCustomDiscs
+version: '${version}'
+main: com.urlcustomdiscs.URLCustomDiscsPlugin
+bootstrapper: com.urlcustomdiscs.URLCustomDiscsBootstrap
+loader: com.urlcustomdiscs.URLCustomDiscsLoader
+description: Create and play custom music discs from URLs.
+api-version: '26.1'
+authors: [ TheoDgb ]
+website: https://github.com/TheoDgb/URLCustomDiscs
+
+# Optional: when Geyser is on this server, load after it and see its API.
+dependencies:
+  server:
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+# Commands are registered in code (Brigadier), not declared here.
+permissions:
+  urlcustomdiscs.use:
+    description: Use /customdisc and see the help.
+    default: true
+  urlcustomdiscs.create.url:
+    description: Create a disc from a URL.
+    default: true
+  urlcustomdiscs.create.file:
+    description: Create a disc from a file on the server.
+    default: op
+  urlcustomdiscs.give:
+    description: Give a custom disc to yourself or a player.
+    default: op
+  urlcustomdiscs.list:
+    description: List every custom disc.
+    default: true
+  urlcustomdiscs.info:
+    description: Show details about a custom disc.
+    default: true
+  urlcustomdiscs.delete:
+    description: Delete a custom disc. With a create permission, also allows overwriting one.
+    default: op
+  urlcustomdiscs.rename:
+    description: Rename a custom disc.
+    default: op
+  urlcustomdiscs.overwrite.others:
+    description: Change discs created by other players (only checked when ownership is enabled).
+    default: op
+  urlcustomdiscs.tools:
+    description: Check and update yt-dlp, FFmpeg and Deno (self-hosted).
+    default: op
+  urlcustomdiscs.premium:
+    description: See the API plan of this server and how to get premium (API mode).
+    default: op
+  urlcustomdiscs.reload:
+    description: Reload the configuration and messages.
+    default: op
+  urlcustomdiscs.debug:
+    description: Test tools.
+    default: op
+  urlcustomdiscs.admin:
+    description: Every URLCustomDiscs permission.
+    default: op
+    children:
+      urlcustomdiscs.use: true
+      urlcustomdiscs.create.url: true
+      urlcustomdiscs.create.file: true
+      urlcustomdiscs.give: true
+      urlcustomdiscs.list: true
+      urlcustomdiscs.info: true
+      urlcustomdiscs.delete: true
+      urlcustomdiscs.rename: true
+      urlcustomdiscs.overwrite.others: true
+      urlcustomdiscs.tools: true
+      urlcustomdiscs.premium: true
+      urlcustomdiscs.reload: true
+      urlcustomdiscs.debug: true

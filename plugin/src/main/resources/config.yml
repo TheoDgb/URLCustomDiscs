@@ -1,0 +1,91 @@
+# URLCustomDiscs configuration
+# Do not edit config-version: it is used to migrate this file between plugin versions.
+config-version: 1
+
+# Where discs are converted and the resource packs are built. Changing it needs a server restart.
+#   api          (default) the URLCustomDiscs API converts the audio and hosts the packs for free,
+#                within its limits (number of discs, length, size). Direct audio links (.mp3, .ogg, .wav...)
+#                and files from the import folder only: no YouTube or SoundCloud.
+#   self-hosted  everything runs on this server: FFmpeg, yt-dlp (YouTube, SoundCloud...), the pack and
+#                its hosting (see resource-pack and tools below). No limits.
+mode: api
+
+api:
+  # Address of the URLCustomDiscs API. Only change it if you run your own.
+  url: "https://ucd.theodgb.dev"
+
+# Print extra information to the console.
+debug: false
+
+ownership:
+  # false: anyone who can create AND delete discs can overwrite, rename or delete any disc.
+  # true: the plugin records who created each disc. Overwriting, renaming or deleting a disc
+  #       created by someone else then also needs urlcustomdiscs.overwrite.others.
+  enabled: false
+
+creation:
+  # Give a newly created disc to the player who created it.
+  give-to-creator: true
+
+resource-pack:
+  # Both modes, Java players only.
+  # false: Java players may decline the pack (they just won't hear custom discs).
+  # true: Java players who decline it are disconnected.
+  # Bedrock players: Geyser decides, with force-resource-packs in Geyser's own config.yml (true by default:
+  # the pack is mandatory to join).
+  required: false
+
+  # Self-hosted mode only: how Java players download the pack. Changing it needs a server restart.
+  #   http-server  served by the plugin itself (open the port below on your firewall / host)
+  #   php-upload   uploaded to a PHP script on your web server (see extras/upload.php)
+  #   copy         copied to a file served by a web server on the same machine
+  #   none         not sent: you distribute or merge the pack yourself (see export-path)
+  hosting: http-server
+
+  http-server:
+    port: 8085
+    # Base URL players use to reach this server, e.g. "http://play.example.com:8085".
+    # Empty: the address each player used to join, with the port above.
+    public-url: ""
+
+  php-upload:
+    url: "https://example.com/urlcustomdiscs/upload.php"
+    # Same secret as in upload.php.
+    token: "change-me"
+    public-url: "https://example.com/urlcustomdiscs/URLCustomDiscs.zip"
+
+  copy:
+    path: "/var/www/html/URLCustomDiscs.zip"
+    public-url: "https://example.com/URLCustomDiscs.zip"
+
+  # Self-hosted mode only. Also copy every new pack to this file, e.g. to merge it into your own pack.
+  # Empty: disabled.
+  # Relative paths start from the server folder.
+  export-path: ""
+
+bedrock:
+  # Bedrock players through Geyser.
+  #   auto  enabled when Geyser or Floodgate is installed on this server
+  #   on    always build the Bedrock pack (e.g. Geyser runs on a proxy: set export-path)
+  #   off   never
+  enabled: auto
+  # Copy the Bedrock pack and the Geyser mapping to this folder, for a Geyser installed elsewhere
+  # (proxy): put them in that Geyser's packs/ and custom_mappings/ folders. Empty: disabled.
+  export-path: ""
+  # Bedrock only loads packs when joining: offer Bedrock players a quick reconnection
+  # when new discs arrive.
+  reload-prompt: true
+
+tools:
+  # Tools of the self-hosted mode.
+  # "auto": installed in plugins/URLCustomDiscs/bin/ and kept up to date by the plugin.
+  # Anything else: the command or full path of a tool you installed yourself, e.g. "/usr/bin/ffmpeg".
+  ffmpeg: auto
+  # With ffmpeg: auto, ffprobe comes with it. Otherwise set it like ffmpeg.
+  ffprobe: auto
+  # Downloads audio from YouTube, SoundCloud and most other sites.
+  yt-dlp: auto
+  # JavaScript runtime that yt-dlp needs for YouTube.
+  deno: auto
+  # Check for updates of the "auto" tools at startup and install them.
+  auto-update: true

@@ -1,18 +1,33 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# Gradle
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
 
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
+# run-paper test server, and api/run/ (local API: config.json with secrets, database)
+run/
+
+# Never commit an API config (secrets)
+api/config.json
+
+# Files written next to edited configs
+*.bak
+
+# IDE
+.idea/
 *.iml
-*.ipr
+.vscode/
+out/
 
-### Other ###
-/FORME.md
-/PUBLISHREADME.md
-/OLDREADME.md
+# OS
+.DS_Store
+Thumbs.db
+
+# Personal notes
+NOTES.md
+PUBLISH.md
+DEVELOPMENT.md
+api/README.md
+URLCustomDiscs mise en ligne de l'API v3.md
+URLCustomDiscs v3.0 — Spec.md
+URLCustomDiscs v3.0 checklist avant release - Tests.csv

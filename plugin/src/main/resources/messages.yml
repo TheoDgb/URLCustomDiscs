@@ -1,0 +1,157 @@
+# Messages use MiniMessage: https://docs.advntr.dev/minimessage/format.html
+# <prefix> can be used in any message.
+# Disc placeholders: <name> <id> <slot> <mode> <duration> <status> <creator> <created>
+prefix: "<gray>[<gold>URLCustomDiscs</gold>]</gray>"
+
+help:
+  header: "<prefix> <yellow>Available commands:</yellow>"
+  entry: "<gold>/<command></gold> <dark_gray>-</dark_gray> <gray><description></gray>"
+
+command:
+  help:
+    description: "Show this help."
+  version:
+    description: "Show the plugin version."
+    output: "<prefix> <gray>Running version <white><version></white>.</gray>"
+  premium:
+    description: "Show this server's plan on the API and how to get premium."
+    loading: "<prefix> <gray>Asking the API...</gray>"
+    status: "<prefix> <gray>Plan <white><plan></white>: <white><count>/<max_discs></white> discs, audio up to <white><max_duration></white> and <white><max_audio> MB</white>, packs up to <white><max_pack> MB</white>.</gray>"
+    active: "<prefix> <green>Premium until <white><until></white>. Thank you for supporting URLCustomDiscs!</green>"
+    # <kofi_link>...</kofi_link> opens the Ko-fi page.
+    offer: "<prefix> <gray>Get more discs, longer audio and priority in the queue with a <kofi_link><gold><u>Ko-fi membership</u></gold></kofi_link>. Once paid, run <white>/customdisc premium link</white> followed by the e-mail of your Ko-fi account, here, to activate it.</gray>"
+    # <copy_code>...</copy_code> copies the code. Used by /customdisc premium move and when asking for help.
+    code: "<prefix> <gray>This server's code: <copy_code><white><code></white></copy_code> <dark_gray>(click to copy; for /customdisc premium move and support)</dark_gray></gray>"
+    # /customdisc premium link <e-mail>: Ko-fi sends no message with a membership, so the payment is linked here.
+    linked: "<prefix> <green>Ko-fi membership linked: this server is now on <white><plan></white> until <white><until></white>. Renewals are automatic.</green>"
+    link-none: "<prefix> <red>No new Ko-fi membership to link for this e-mail. Check that it is the e-mail of your Ko-fi account and that the payment went through. A membership already on another server moves with /customdisc premium move, run on that server.</red>"
+    link-expired: "<prefix> <red>This Ko-fi membership was paid more than 7 days ago and can no longer be linked here. Contact the URLCustomDiscs developer on <click:open_url:'https://discord.com/invite/tdWztKWzcm'><u>Discord</u></click> with your Ko-fi e-mail and this server's code.</red>"
+    # /customdisc premium move <code>: run on the old server, with the new server's code.
+    moved: "<prefix> <green>The Ko-fi membership now covers the server <white><code></white>. Its renewals will go there too.</green>"
+    move-none: "<prefix> <red>This server has no Ko-fi membership to move.</red>"
+    move-same: "<prefix> <red>That is this server's own code. Run this command on the old server, with the code shown by /customdisc premium on the new one.</red>"
+    move-unknown: "<prefix> <red>No server has the code <white><code></white>. Copy it from /customdisc premium on the new server.</red>"
+    unreachable: "<prefix> <red>Could not reach the URLCustomDiscs API: <reason></red>"
+  reload:
+    description: "Reload the configuration and messages."
+    success: "<prefix> <green>Configuration reloaded.</green>"
+    failure: "<prefix> <red>Reload failed, check the console.</red>"
+  create:
+    description: "Create a disc from a link or from an audio file in the import folder."
+    started: "<prefix> <gray>Creating <white><name></white> from <white><file></white>...</gray>"
+    created: "<prefix> <green>Created <white><name></white> (<mode>, <duration>).</green>"
+    replaced: "<prefix> <green>Replaced the audio of <white><name></white> (<mode>, <duration>). Existing copies play the new audio.</green>"
+    given: "<prefix> <gray>The disc is in your inventory.</gray>"
+    # Only with resource-pack.hosting: none (the pack is not sent to players automatically).
+    pack-ready: "<prefix> <gray>Resource pack updated (<count> discs): <white>plugins/URLCustomDiscs/pack/java/URLCustomDiscs.zip</white></gray>"
+    file-not-found: "<prefix> <red>No file <white><file></white> in plugins/URLCustomDiscs/import/.</red>"
+    unsupported-format: "<prefix> <red>Only .mp3, .ogg and .wav files are supported.</red>"
+    downloading: "<prefix> <gray>Downloading <white><name></white>...</gray>"
+    invalid-url: "<prefix> <red>This is not a valid http(s) link.</red>"
+    tools-installing: "<prefix> <yellow>The audio tools are still being installed. Try again in a moment.</yellow>"
+    tool-missing: "<prefix> <red><white><tool></white> is not available. Check /customdisc tools check, or set its path under tools in config.yml.</red>"
+    failed: "<prefix> <red>Could not create <white><name></white>: <reason></red>"
+    # API mode: the creation waits for other servers' discs.
+    queued: "<prefix> <gray>Waiting for the API: position <white><position></white> in the queue...</gray>"
+    api-direct-link-only: "<prefix> <red>API mode only accepts direct links to an audio file (.mp3, .ogg, .wav...). For YouTube, SoundCloud and the like, use mode: self-hosted in config.yml.</red>"
+  tools:
+    description: "Check or update yt-dlp, FFmpeg and Deno."
+    checking: "<prefix> <gray>Checking the tools...</gray>"
+    header: "<prefix> <yellow>Tools</yellow> <gray>(<platform>)</gray>"
+    status:
+      up-to-date: "<dark_gray>-</dark_gray> <white><tool></white> <gray><version>, up to date</gray>"
+      update-available: "<dark_gray>-</dark_gray> <white><tool></white> <gray><version>,</gray> <yellow>update available</yellow>"
+      unknown: "<dark_gray>-</dark_gray> <white><tool></white> <gray><version>, could not check for updates</gray>"
+      manual: "<dark_gray>-</dark_gray> <white><tool></white> <gray><version>, your own install: <command></gray>"
+      problem: "<dark_gray>-</dark_gray> <white><tool></white> <red><problem></red>"
+    hint-update: "<gray>Run <white>/customdisc tools update</white> to install the updates.</gray>"
+    updating: "<prefix> <gray>Updating the tools...</gray>"
+    updated: "<prefix> <green>Updated: <white><tools></white>.</green>"
+    nothing-to-update: "<prefix> <green>Everything is up to date.</green>"
+    update-failed: "<prefix> <red>Could not update <white><tool></white>: <reason></red>"
+    busy: "<prefix> <yellow>The tools are already being installed or updated. Try again in a moment.</yellow>"
+  give:
+    description: "Give a custom disc to yourself or a player."
+    success: "<prefix> <green>Gave <white><name></white> to <white><player></white>.</green>"
+    received: "<prefix> <green>You received <white><name></white>.</green>"
+  list:
+    description: "List every custom disc. Click a name to give it."
+    empty: "<prefix> <gray>No custom disc yet.</gray>"
+    header: "<prefix> <yellow>Custom discs</yellow> <gray>(<count>) - page <page>/<pages></gray>"
+    entry: "<dark_gray>-</dark_gray> <white><name></white> <gray>(<mode>, <duration>)</gray>"
+    hover: "<gray>Click to prepare <white>/customdisc give</white></gray>"
+    next-page: "<gray>Next page: <white>/customdisc list <page></white></gray>"
+  info:
+    description: "Show details about the held disc or a named disc."
+    details: |-
+      <prefix> <yellow><name></yellow>
+      <gray>Id:</gray> <white><id></white> <gray>Slot:</gray> <white><slot></white>
+      <gray>Mode:</gray> <white><mode></white> <gray>Duration:</gray> <white><duration></white>
+      <gray>Status:</gray> <white><status></white>
+      <gray>Created by</gray> <white><creator></white> <gray>on</gray> <white><created></white>
+    not-a-disc: "<prefix> <red>Hold a custom disc, or give a disc name.</red>"
+    unknown-disc: "<prefix> <red>This disc was deleted (id <white><id></white>).</red>"
+  delete:
+    description: "Delete a custom disc."
+    success: "<prefix> <green>Deleted <white><name></white>.</green>"
+  rename:
+    description: "Rename a custom disc."
+    success: "<prefix> <green>Renamed <white><old></white> to <white><name></white>.</green>"
+    overwritten: "<prefix> <yellow>The disc that already had this name was deleted. Its copies no longer play.</yellow>"
+  debug:
+    description: "[Debug] Test tools."
+    created: "<prefix> <green>[Debug] Created <white><name></white> (id <id>, slot <slot>).</green>"
+    replaced: "<prefix> <yellow>[Debug] Replaced <white><name></white> (id <id>, slot <slot>).</yellow>"
+    jukebox-status: "<prefix> <gray>has disc: <white><has></white>, playing: <white><playing></white>, disc: <white><disc></white>, auto-stop in: <white><stop></white></gray>"
+    jukebox-stopped: "<prefix> <yellow>Jukebox stopped.</yellow>"
+    no-jukebox: "<prefix> <red>Look at a jukebox (6 blocks max).</red>"
+    bedrock-reload: "<prefix> <yellow>[Debug] Bedrock reload form sent to <count> player(s). Details in the console.</yellow>"
+    no-geyser: "<prefix> <red>[Debug] Geyser is not on this server, or Bedrock is disabled.</red>"
+
+disc:
+  not-found: "<prefix> <red>No custom disc named <white><name></white>.</red>"
+
+pack:
+  # Shown by Minecraft when it asks Java players to download the disc pack.
+  prompt: "<gold>URLCustomDiscs</gold><gray>: accept to hear this server's custom music discs.</gray>"
+  # Self-hosted: shown to admins (urlcustomdiscs.delete) when the Java pack gets close to or over the game's limit.
+  size-warning: "<prefix> <yellow>The disc resource pack is <white><size> MB</white>. Java players cannot load packs over <white><limit> MB</white>: delete discs or use shorter audio before it gets there.</yellow>"
+  size-over: "<prefix> <red>The disc resource pack is <white><size> MB</white>, over the <white><limit> MB</white> Java players can load: they no longer get any custom disc. Delete discs or use shorter audio.</red>"
+
+bedrock:
+  # Window shown to Bedrock players when new discs arrive (formatting codes are converted).
+  reload:
+    title: "URLCustomDiscs"
+    content: "New music discs are available. Reconnect now to load them? It only takes a few seconds."
+    accept: "Reconnect now"
+    later: "Later"
+
+jukebox:
+  invalid-disc: "<prefix> <red>This custom disc no longer exists.</red>"
+  disc-updated: "<prefix> <yellow>This disc was out of date and has been updated. Click again.</yellow>"
+
+item:
+  # Name given to copies of deleted discs (no prefix: this is an item name).
+  deleted-name: "<gray>Deleted custom disc</gray>"
+
+error:
+  player-only: "<prefix> <red>Only players can use this command.</red>"
+  no-permission: "<prefix> <red>You don't have permission to do that.</red>"
+  not-owner: "<prefix> <red><white><name></white> was created by another player.</red>"
+  invalid-name: "<prefix> <red>A disc name must be 1 to 64 characters long.</red>"
+  no-free-slot: "<prefix> <red>All disc slots are used. Delete a disc first.</red>"
+  storage: "<prefix> <red>Could not save the discs, check the console.</red>"
+
+# API mode (mode: api in config.yml). <name> is the disc being created.
+api:
+  unreachable: "<prefix> <red>Could not reach the URLCustomDiscs API, <white><name></white> was not created. Try again later.</red>"
+  busy: "<prefix> <red>The URLCustomDiscs API is busy, <white><name></white> was not created. Try again in a few minutes.</red>"
+  disc-limit: "<prefix> <red>This server's plan allows <white><max></white> discs. Delete a disc first.</red> <gray>Higher limits: /customdisc premium</gray>"
+  audio-too-large: "<prefix> <red>The audio of <white><name></white> is larger than <white><max> MB</white>.</red> <gray>Higher limits: /customdisc premium</gray>"
+  audio-too-long: "<prefix> <red>The audio of <white><name></white> is longer than <white><max></white>.</red> <gray>Higher limits: /customdisc premium</gray>"
+  pack-too-large: "<prefix> <red>With <white><name></white>, the resource pack would be larger than <white><max> MB</white>.</red> <gray>Higher limits: /customdisc premium</gray>"
+  link-refused: "<prefix> <red>The API refused this link: <reason></red>"
+  download-failed: "<prefix> <red>The API could not download <white><name></white>: <reason></red>"
+  not-audio-link: "<prefix> <red>This link opens a web page, not an audio file. Use a direct link to the file (Google Drive and Dropbox links work if the file is shared with anyone with the link).</red>"
+  unsupported-audio: "<prefix> <red>The API could not read the audio of <white><name></white>. Is it really an audio file?</red>"
+  other: "<prefix> <red>Could not create <white><name></white>: <reason></red>"

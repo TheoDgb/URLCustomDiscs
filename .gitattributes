@@ -1,0 +1,10 @@
+# Line endings: LF everywhere, except Windows scripts.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touched.
+*.jar binary
+*.png binary
+*.gif binary
+*.zip binary
