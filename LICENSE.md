@@ -1,4 +1,4 @@
-Copyright (c) 2025 Théo Dal Gobbo
+Copyright (c) 2025 TheoDgb
 
 CC-BY-NC 4.0 License
 

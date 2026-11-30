@@ -1,9 +1,9 @@
-## 1.21-1.21.8 URLCustomDiscs plugin (+ server resource pack)
+## 1.21-1.21.11 URLCustomDiscs plugin (+ server resource pack)
 Last updated on November 26, 2025.
 
 [![Modrinth Downloads Badge](https://img.shields.io/modrinth/dt/9dkRl54Z?style=for-the-badge&logo=modrinth&color=%2300AF5C&link=https%3A%2F%2Fmodrinth.com%2Fplugin%2Furl-custom-discs)](https://modrinth.com/plugin/url-custom-discs) [![Github Downloads Badge](https://img.shields.io/github/downloads/TheoDgb/URLCustomDiscs/total?label=Downloads&style=for-the-badge&logo=github&color=blue&link=https://github.com/TheoDgb/URLCustomDiscs)](https://github.com/TheoDgb/URLCustomDiscs)
 
-<img src="https://github.com/TheoDgb/URLCustomDiscs/blob/main/media/URLCustomDiscs_icon.png?raw=true" alt="URLCustomDiscs Icon" style="width: 10%;">
+<img src="https://github.com/TheoDgb/URLCustomDiscs/blob/legacy-spigot/media/URLCustomDiscs_icon.png?raw=true" alt="URLCustomDiscs Icon" style="width: 10%;">
 
 ## About
 This plugin, along with a server resource pack, allows you to **create and play custom music discs from YouTube URLs or MP3 files** on your Minecraft server, with **real-time updates for players**.
@@ -16,7 +16,7 @@ Additionally, vanilla commands such as `/playsound` and `/stopsound` work with t
 
 **Important**: For non-YouTube URLs, make sure to use a direct URL without any parameters (such as playlist, timecode, etc.), or you might get an unexpected result.
 
-**Note**: Plugin tested on 1.21-1.21.8 Paper and Arclight servers and currently works on Windows and Linux due to dependencies.
+**Note**: Plugin tested on 1.21-1.21.11 Paper and Arclight servers and currently works on Windows and Linux due to dependencies.
 
 ## Usage
 <table>
@@ -101,7 +101,7 @@ You must provide a **personal HTTP server to host the resource pack**. Depending
 ### Documentation
 This documentation focuses on the **Self-Hosted Mode** and the **Edit-Only Mode**, which are intended for advanced users who prefer to manage everything themselves, without relying on the default API setup.
 
-If you want to use the default **API Mode** instead, please refer to the dedicated documentation from the URLCustomDiscs GitHub repository: [API Mode documentation](https://github.com/TheoDgb/URLCustomDiscs/blob/main/README.md)
+If you want to use the default **API Mode** instead, please refer to the dedicated documentation from the URLCustomDiscs GitHub repository: [API Mode documentation](https://github.com/TheoDgb/URLCustomDiscs/blob/legacy-spigot/README.md)
 
 For more details, you may explore the API documentation, source code and architecture in the [URLCustomDiscsAPI GitHub repository](https://github.com/TheoDgb/URLCustomDiscsAPI).
 

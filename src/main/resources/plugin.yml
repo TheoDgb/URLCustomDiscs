@@ -2,7 +2,7 @@ name: URLCustomDiscs
 main: com.urlcustomdiscs.URLCustomDiscs
 version: 2.7.2
 api-version: 1.21
-author: Théo DAL GOBBO
+author: TheoDgb
 softdepend: [ProtocolLib]
 commands:
   customdisc:
