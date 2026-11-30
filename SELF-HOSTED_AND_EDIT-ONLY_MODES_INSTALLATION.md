@@ -1,9 +1,14 @@
 ## 1.21-1.21.11 URLCustomDiscs plugin (+ server resource pack)
-Last updated on November 26, 2025.
+Last updated on November 30, 2026.
 
 [![Modrinth Downloads Badge](https://img.shields.io/modrinth/dt/9dkRl54Z?style=for-the-badge&logo=modrinth&color=%2300AF5C&link=https%3A%2F%2Fmodrinth.com%2Fplugin%2Furl-custom-discs)](https://modrinth.com/plugin/url-custom-discs) [![Github Downloads Badge](https://img.shields.io/github/downloads/TheoDgb/URLCustomDiscs/total?label=Downloads&style=for-the-badge&logo=github&color=blue&link=https://github.com/TheoDgb/URLCustomDiscs)](https://github.com/TheoDgb/URLCustomDiscs)
 
 <img src="https://github.com/TheoDgb/URLCustomDiscs/blob/legacy-spigot/media/URLCustomDiscs_icon.png?raw=true" alt="URLCustomDiscs Icon" style="width: 10%;">
+
+> [!WARNING]
+> **This is URLCustomDiscs v2, for Minecraft 1.21 to 1.21.11 (Spigot/Paper). It is no longer maintained.**
+> The v2 API has been shut down: **API mode no longer works**, use the self-hosted or edit-only mode.
+> For Paper 26.1 and newer, use [URLCustomDiscs v3](https://github.com/TheoDgb/URLCustomDiscs).
 
 ## About
 This plugin, along with a server resource pack, allows you to **create and play custom music discs from YouTube URLs or MP3 files** on your Minecraft server, with **real-time updates for players**.
