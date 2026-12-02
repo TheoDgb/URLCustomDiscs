@@ -28,3 +28,10 @@ jobs:
         with:
           name: URLCustomDiscsAPI
           path: api/build/libs/URLCustomDiscsAPI-*.jar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: URLCustomDiscs-mod
+          path: |
+            mod/fabric/build/libs/URLCustomDiscs-fabric-*.jar
+            mod/neoforge/build/libs/URLCustomDiscs-neoforge-*.jar

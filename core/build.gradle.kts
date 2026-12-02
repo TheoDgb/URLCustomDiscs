@@ -9,3 +9,17 @@ dependencies {
     compileOnlyApi("org.slf4j:slf4j-api:2.0.17")
     compileOnlyApi("org.tukaani:xz:1.10")
 }
+
+// The mod modules compile these sources into their own jar (see mod/build-logic, multiloader-loader).
+val coreJava by configurations.creating {
+    isCanBeResolved = false
+    isCanBeConsumed = true
+}
+val coreResources by configurations.creating {
+    isCanBeResolved = false
+    isCanBeConsumed = true
+}
+artifacts {
+    add(coreJava.name, sourceSets.main.get().java.sourceDirectories.singleFile)
+    add(coreResources.name, sourceSets.main.get().resources.sourceDirectories.singleFile)
+}

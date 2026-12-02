@@ -1,0 +1,63 @@
+// Applied to mod-common, mod-fabric and mod-neoforge.
+plugins {
+    id 'java-library'
+}
+
+// The mod has its own version, independent from the plugin's (gradle.properties: mod_version).
+version = "${mod_version}+${minecraft_version}"
+
+base {
+    // URLCustomDiscs-fabric-1.0.0+26.1.2.jar, URLCustomDiscs-neoforge-...
+    archivesName = "URLCustomDiscs-${project.name.replace('mod-', '')}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+}
+
+// Read once here: the configuration cache does not let tasks read project properties when they run.
+def licenseFileName = "LICENSE_${mod_name}.md"
+
+tasks.withType(Jar).configureEach {
+    from(rootProject.file('LICENSE.md')) {
+        rename { licenseFileName }
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_name,
+                'Specification-Vendor'  : mod_author,
+                'Specification-Version' : project.version,
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : mod_author,
+                'Built-On-Minecraft'    : minecraft_version
+        ])
+    }
+}
+
+processResources {
+    var expandProps = [
+            'version'                      : project.version,
+            'minecraft_version'            : minecraft_version,
+            'minecraft_version_range'      : minecraft_version_range,
+            'fabric_version'               : fabric_version,
+            'fabric_loader_version'        : fabric_loader_version,
+            'mod_name'                     : mod_name,
+            'mod_author'                   : mod_author,
+            'mod_id'                       : mod_id,
+            'license'                      : license,
+            'description'                  : mod_description,
+            'neoforge_version'             : neoforge_version,
+            'neoforge_loader_version_range': neoforge_loader_version_range,
+            'java_version'                 : java_version
+    ]
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta', 'fabric.mod.json']) {
+        expand expandProps
+    }
+
+    inputs.properties(expandProps)
+}

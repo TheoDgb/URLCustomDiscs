@@ -257,7 +257,6 @@ public final class BedrockPackBuilder {
         }
     }
 
-    /** pack/bedrock/state.json */
     /** pack/bedrock/state.json in self-hosted mode. The pack id is drawn once, then kept. */
     private record PackState(String packId, String contentHash, int version) {
 

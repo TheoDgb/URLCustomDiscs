@@ -1,0 +1,2 @@
+// Build logic shared by the mod modules (based on jaredlll08's MultiLoader Template, 26.1.2 branch).
+rootProject.name = 'build-logic'

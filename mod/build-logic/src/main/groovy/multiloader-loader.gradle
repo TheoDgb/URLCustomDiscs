@@ -1,0 +1,43 @@
+// Applied to mod-fabric and mod-neoforge: they compile the sources of mod-common and core into their own jar.
+plugins {
+    id 'multiloader-common'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+    commonResources {
+        canBeResolved = true
+    }
+    coreJava {
+        canBeResolved = true
+    }
+    coreResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    compileOnly(project(':mod-common')) {
+        def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+        attributes {
+            attribute(loaderAttribute, 'common')
+        }
+    }
+    commonJava(project(path: ':mod-common', configuration: 'commonJava'))
+    commonResources(project(path: ':mod-common', configuration: 'commonResources'))
+    coreJava(project(path: ':core', configuration: 'coreJava'))
+    coreResources(project(path: ':core', configuration: 'coreResources'))
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava, configurations.coreJava)
+    source(configurations.commonJava, configurations.coreJava)
+}
+
+processResources {
+    dependsOn(configurations.commonResources, configurations.coreResources)
+    from(configurations.commonResources)
+    from(configurations.coreResources)
+}

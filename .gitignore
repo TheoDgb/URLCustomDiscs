@@ -7,6 +7,9 @@ build/
 # run-paper test server, and api/run/ (local API: config.json with secrets, database)
 run/
 
+# Mod test clients and servers (./gradlew :mod-fabric:runServer, :mod-neoforge:runClient...)
+runs/
+
 # Never commit an API config (secrets)
 api/config.json
 
