@@ -16,6 +16,13 @@ configurations {
     coreResources {
         canBeResolved = true
     }
+    // Libraries shipped inside the mod jar, with their own dependencies (each loader adds them as jar-in-jar,
+    // see bundledModules below). No exclude here: implementation extends it and would inherit the excludes.
+    bundled {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    implementation.extendsFrom(bundled)
 }
 
 dependencies {
@@ -29,6 +36,24 @@ dependencies {
     commonResources(project(path: ':mod-common', configuration: 'commonResources'))
     coreJava(project(path: ':core', configuration: 'coreJava'))
     coreResources(project(path: ':core', configuration: 'coreResources'))
+
+    bundled("org.tukaani:xz:${xz_version}")
+    bundled("net.kyori:adventure-text-minimessage:${adventure_version}")
+    bundled("net.kyori:adventure-text-serializer-gson:${adventure_version}")
+    bundled("org.yaml:snakeyaml:${snakeyaml_version}")
+}
+
+// Every library jar of "bundled", dependencies included, as "group:name:version". Jar-in-jar (Fabric's include,
+// NeoForge's jarJar) is not transitive, so each loader declares all of them. Only components that have a jar:
+// a BOM (adventure-bom) is a version list, not a library.
+ext.bundledModules = {
+    configurations.bundled.incoming.artifacts.artifacts
+            .collect { it.id.componentIdentifier }
+            .findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+            // Minecraft already provides Gson; annotations are only needed to compile.
+            .findAll { !(it.group in ['com.google.code.gson', 'org.jetbrains', 'org.jspecify']) }
+            .collect { "${it.group}:${it.module}:${it.version}" }
+            .unique()
 }
 
 tasks.named('compileJava', JavaCompile) {
@@ -40,4 +65,8 @@ processResources {
     dependsOn(configurations.commonResources, configurations.coreResources)
     from(configurations.commonResources)
     from(configurations.coreResources)
+    // Same messages as the plugin: one file to translate and keep up to date.
+    from(rootProject.file('plugin/src/main/resources/messages.yml')) {
+        into('defaults')
+    }
 }

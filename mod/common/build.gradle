@@ -8,9 +8,23 @@ neoForge {
     neoFormVersion = neo_form_version
 }
 
+repositories {
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net'
+        content { includeGroup 'net.fabricmc' }
+    }
+}
+
 dependencies {
+    // Fabric and NeoForge both ship Mixin, so the common code can use it (versions: MultiLoader Template 26.1.2).
+    compileOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7')
     // core (packs, conversion, API client) is compiled into each loader's jar, see multiloader-loader.
     compileOnly(project(':core'))
+    // Shipped inside each loader's jar (see multiloader-loader: bundled).
+    compileOnly("net.kyori:adventure-text-minimessage:${adventure_version}")
+    compileOnly("net.kyori:adventure-text-serializer-gson:${adventure_version}")
+    compileOnly("org.yaml:snakeyaml:${snakeyaml_version}")
 }
 
 configurations {
@@ -24,9 +38,35 @@ configurations {
     }
 }
 
+// The 512 jukebox song slots (data/urlcustomdiscs/jukebox_song/slot_N.json), generated rather than committed.
+// Same names as core's SlotKeys (keep SLOT_COUNT in sync). Vanilla clients receive them with the registries.
+def jukeboxSongsDir = layout.buildDirectory.dir('generated/jukebox-songs')
+def generateJukeboxSongs = tasks.register('generateJukeboxSongs') {
+    def out = jukeboxSongsDir
+    outputs.dir(out)
+    doLast {
+        def dir = new File(out.get().asFile, 'data/urlcustomdiscs/jukebox_song')
+        dir.deleteDir()
+        dir.mkdirs()
+        for (int slot = 0; slot < 512; slot++) {
+            // Very long length: the real length of a future disc is unknown, the mod stops the jukebox at its end.
+            new File(dir, "slot_${slot}.json").text = """{
+    "sound_event": { "sound_id": "urlcustomdiscs:slot_${slot}" },
+    "description": { "translate": "urlcustomdiscs.slot.${slot}", "fallback": "Custom disc" },
+    "length_in_seconds": 86400.0,
+    "comparator_output": 15
+}
+"""
+        }
+    }
+}
+
 artifacts {
     commonJava sourceSets.main.java.sourceDirectories.singleFile
     commonResources sourceSets.main.resources.sourceDirectories.singleFile
+    commonResources(jukeboxSongsDir) {
+        builtBy(generateJukeboxSongs)
+    }
 }
 
 // Implement mcgradleconventions loader attribute

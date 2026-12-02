@@ -27,9 +27,8 @@ neoForge {
 }
 
 dependencies {
-    // Used by core to unpack FFmpeg (self-hosted mode). Not in Minecraft: shipped inside the mod jar.
-    implementation("org.tukaani:xz:${xz_version}")
-    jarJar("org.tukaani:xz:${xz_version}")
+    // Libraries shipped inside the mod jar (see multiloader-loader: bundled).
+    bundledModules().each { jarJar(it) }
 }
 
 // Implement mcgradleconventions loader attribute

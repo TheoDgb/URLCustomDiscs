@@ -55,9 +55,18 @@ processResources {
             'java_version'                 : java_version
     ]
 
-    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta', 'fabric.mod.json']) {
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {
         expand expandProps
     }
 
     inputs.properties(expandProps)
+}
+
+// Development help: copies the jars this module compiles against (Minecraft, loader, libraries) into
+// build/compile-jars, so they can be shared to check the code against the real game classes.
+tasks.register('exportCompileJars', Copy) {
+    from(configurations.compileClasspath) {
+        exclude '*natives*'
+    }
+    into(layout.buildDirectory.dir('compile-jars'))
 }

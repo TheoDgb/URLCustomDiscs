@@ -15,6 +15,9 @@
     "license": "${license}",
     "icon": "${mod_id}.png",
     "environment": "*",
+    "mixins": [
+        "${mod_id}.mixins.json"
+    ],
     "entrypoints": {
         "main": [
             "com.urlcustomdiscs.mod.fabric.FabricEntrypoint"

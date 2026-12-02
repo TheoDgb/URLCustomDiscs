@@ -17,6 +17,9 @@ public interface Platform {
 
     boolean isModLoaded(String modId);
 
+    /** This mod's version, e.g. "1.0.0+26.1.2". */
+    String modVersion();
+
     static Platform get() {
         return Holder.INSTANCE;
     }

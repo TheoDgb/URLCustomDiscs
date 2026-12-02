@@ -1,0 +1,33 @@
+# URLCustomDiscs (mod) configuration
+# Do not edit config-version: it is used to migrate this file between mod versions.
+config-version: 1
+
+# Where discs are converted and the resource packs are built. Changing it needs a server restart.
+#   api          (default) the URLCustomDiscs API converts the audio and hosts the packs for free,
+#                within its limits (number of discs, length, size). Direct audio links (.mp3, .ogg, .wav...)
+#                and files from the import folder only: no YouTube or SoundCloud.
+#   self-hosted  not available yet in the mod.
+mode: api
+
+api:
+  # Address of the URLCustomDiscs API. Only change it if you run your own.
+  url: https://ucd.theodgb.dev
+
+# Print extra information to the console, and enable /customdisc debug (operators only).
+debug: false
+
+ownership:
+  # false: anyone who can create AND delete discs can overwrite, rename or delete any disc.
+  # true: the mod records who created each disc. Overwriting, renaming or deleting a disc
+  #       created by someone else then needs operator rights.
+  enabled: false
+
+creation:
+  # Give a newly created disc to the player who created it.
+  give-to-creator: true
+
+resource-pack:
+  # Java players only.
+  # false: Java players may decline the pack (they just won't hear custom discs).
+  # true: Java players who decline it are disconnected.
+  required: false

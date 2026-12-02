@@ -8,9 +8,8 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
 
-    // Used by core to unpack FFmpeg (self-hosted mode). Not in Minecraft: shipped inside the mod jar.
-    implementation("org.tukaani:xz:${xz_version}")
-    include("org.tukaani:xz:${xz_version}")
+    // Libraries shipped inside the mod jar (see multiloader-loader: bundled).
+    bundledModules().each { include(it) }
 }
 
 loom {

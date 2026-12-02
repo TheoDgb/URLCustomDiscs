@@ -2,7 +2,7 @@ package com.urlcustomdiscs.disc;
 
 import com.urlcustomdiscs.disc.storage.DiscStore;
 import com.urlcustomdiscs.disc.storage.StoredDiscs;
-import com.urlcustomdiscs.jukebox.JukeboxSlots;
+import com.urlcustomdiscs.jukebox.SlotKeys;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -52,7 +52,7 @@ public final class DiscRepository {
             takenNames.add(DiscNames.comparisonKey(disc.displayName()));
         }
         for (Integer slot : data.everUsedSlots()) {
-            if (slot != null && JukeboxSlots.isValid(slot)) {
+            if (slot != null && SlotKeys.isValid(slot)) {
                 everUsedSlots.add(slot);
             }
         }
@@ -126,7 +126,7 @@ public final class DiscRepository {
         if (disc.mode() == null || disc.status() == null || disc.createdAt() == null || disc.updatedAt() == null) {
             return "missing field";
         }
-        if (!JukeboxSlots.isValid(disc.slot())) {
+        if (!SlotKeys.isValid(disc.slot())) {
             return "invalid slot";
         }
         if (takenSlots.contains(disc.slot())) {

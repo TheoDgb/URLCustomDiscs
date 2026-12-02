@@ -1,6 +1,6 @@
 package com.urlcustomdiscs.disc;
 
-import com.urlcustomdiscs.jukebox.JukeboxSlots;
+import com.urlcustomdiscs.jukebox.SlotKeys;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -69,7 +69,7 @@ public final class DiscService {
         if (existing.isPresent()) {
             return new Reservation(existing.get().id(), existing.get().slot(), true);
         }
-        int slot = SlotAllocator.allocate(repository.usedSlots(), repository.everUsedSlots(), JukeboxSlots.SLOT_COUNT)
+        int slot = SlotAllocator.allocate(repository.usedSlots(), repository.everUsedSlots(), SlotKeys.SLOT_COUNT)
                 .orElseThrow(() -> new DiscException(DiscException.Reason.NO_FREE_SLOT));
         return new Reservation(newId(name), slot, false);
     }
@@ -104,7 +104,7 @@ public final class DiscService {
             listeners.forEach(listener -> listener.onDiscCreated(created));
             return new SaveResult(created, false);
         }
-        int slot = SlotAllocator.allocate(repository.usedSlots(), repository.everUsedSlots(), JukeboxSlots.SLOT_COUNT)
+        int slot = SlotAllocator.allocate(repository.usedSlots(), repository.everUsedSlots(), SlotKeys.SLOT_COUNT)
                 .orElseThrow(() -> new DiscException(DiscException.Reason.NO_FREE_SLOT));
         Disc created = new Disc(newId(name), name, mode, slot, durationSeconds, creator, status, now, now);
         repository.put(created);
