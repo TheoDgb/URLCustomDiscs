@@ -188,7 +188,7 @@ public final class CreateCommand implements SubCommand {
         if (!result.replaced() && services.config().giveToCreator() && player != null && !player.hasDisconnected()) {
             ItemStack item = DiscItems.create(source.getServer().registryAccess(), disc.id(), disc.slot(), disc.displayName());
             if (!player.getInventory().add(item)) {
-                player.drop(item, false);
+                DiscItems.dropAt(player, item);
             }
             services.messages().send(player, MessageKey.CREATE_GIVEN);
         }

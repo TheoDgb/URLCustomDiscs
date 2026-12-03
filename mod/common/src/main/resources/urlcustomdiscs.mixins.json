@@ -12,7 +12,8 @@
   "client": [
     "client.ClientLanguageMixin",
     "client.SoundBufferLibraryMixin",
-    "client.SoundManagerMixin"
+    "client.SoundManagerMixin",
+    "client.TranslatableContentsMixin"
   ],
   "server": [],
   "injectors": {
