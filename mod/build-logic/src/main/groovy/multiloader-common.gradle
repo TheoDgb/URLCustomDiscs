@@ -7,7 +7,7 @@ plugins {
 version = "${mod_version}+${minecraft_version}"
 
 base {
-    // URLCustomDiscs-fabric-1.0.0+26.1.2.jar, URLCustomDiscs-neoforge-...
+    // URLCustomDiscs-fabric-1.0.0+26.2.jar, URLCustomDiscs-neoforge-...
     archivesName = "URLCustomDiscs-${project.name.replace('mod-', '')}"
 }
 

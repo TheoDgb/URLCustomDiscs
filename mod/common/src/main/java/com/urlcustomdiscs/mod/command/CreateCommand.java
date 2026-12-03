@@ -19,7 +19,7 @@ import com.urlcustomdiscs.mod.message.ModDiscPlaceholders;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
 import com.urlcustomdiscs.pack.PackHosting;
 import com.urlcustomdiscs.remote.ApiError;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;

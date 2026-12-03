@@ -1,7 +1,7 @@
 plugins {
     // Mod build plugins, applied in mod/fabric and mod/neoforge. Newer versions:
     // https://fabricmc.net/develop/ (Loom) and https://projects.neoforged.net/neoforged/moddevgradle
-    id("net.fabricmc.fabric-loom") version "1.15.5" apply false
+    id("net.fabricmc.fabric-loom") version "1.16.3" apply false
     id("net.neoforged.moddev") version "2.0.141" apply false
 }
 

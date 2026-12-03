@@ -17,15 +17,12 @@ repositories {
 }
 
 dependencies {
-    // Fabric and NeoForge both ship Mixin, so the common code can use it (versions: MultiLoader Template 26.1.2).
+    // Fabric and NeoForge both ship Mixin, so the common code can use it (versions: MultiLoader Template).
     compileOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7')
     // core (packs, conversion, API client) is compiled into each loader's jar, see multiloader-loader.
     compileOnly(project(':core'))
     // Shipped inside each loader's jar (see multiloader-loader: bundled).
-    compileOnly("net.kyori:adventure-text-minimessage:${adventure_version}")
-    compileOnly("net.kyori:adventure-text-serializer-gson:${adventure_version}")
     compileOnly("org.yaml:snakeyaml:${snakeyaml_version}")
-    compileOnly("net.kyori:adventure-text-serializer-legacy:${adventure_version}")
     compileOnly("org.geysermc.geyser:api:${geyser_api_version}")
 }
 

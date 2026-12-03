@@ -2,7 +2,7 @@ package com.urlcustomdiscs.mod.bedrock;
 
 import com.urlcustomdiscs.message.MessageKey;
 import com.urlcustomdiscs.mod.message.ModMessages;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import com.urlcustomdiscs.mod.message.text.LegacyText;
 import org.geysermc.geyser.api.GeyserApi;
 import org.geysermc.geyser.api.connection.GeyserConnection;
 import org.geysermc.geyser.api.event.EventRegistrar;
@@ -30,7 +30,6 @@ import java.util.function.Supplier;
  */
 public final class ModGeyser implements EventRegistrar {
 
-    private static final LegacyComponentSerializer TEXT = LegacyComponentSerializer.legacySection();
 
     private final Supplier<ModApiBedrockPack.Latest> latestPack;
     private final Supplier<Boolean> promptEnabled;
@@ -151,6 +150,6 @@ public final class ModGeyser implements EventRegistrar {
     }
 
     private String text(MessageKey key) {
-        return TEXT.serialize(messages.get(key));
+        return LegacyText.serialize(messages.get(key));
     }
 }

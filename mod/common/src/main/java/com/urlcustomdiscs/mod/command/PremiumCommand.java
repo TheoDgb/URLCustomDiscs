@@ -10,10 +10,10 @@ import com.urlcustomdiscs.mod.message.ModDiscPlaceholders;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
 import com.urlcustomdiscs.remote.ApiError;
 import com.urlcustomdiscs.remote.ApiSync;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -173,8 +173,8 @@ public final class PremiumCommand implements SubCommand {
         boolean kofi = code != null && code.isJsonPrimitive() && url != null && url.isJsonPrimitive() && !url.getAsString().isBlank();
         String codeText = kofi ? code.getAsString() : "";
         var codeTag = Placeholder.unparsed("code", codeText);
-        var copyTag = Placeholder.styling("copy_code", ClickEvent.copyToClipboard(codeText),
-                HoverEvent.showText(Component.text("Click to copy")));
+        var copyTag = Placeholder.styling("copy_code", style -> style.withClickEvent(new ClickEvent.CopyToClipboard(codeText))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy"))));
 
         JsonElement premium = status.get("premium");
         if (premium != null && premium.isJsonObject()) {
@@ -182,8 +182,9 @@ public final class PremiumCommand implements SubCommand {
             messages.send(source, MessageKey.PREMIUM_ACTIVE, Placeholder.unparsed("until", DATE.format(until)));
         } else if (kofi) {
             messages.send(source, MessageKey.PREMIUM_OFFER,
-                    Placeholder.styling("kofi_link", ClickEvent.openUrl(url.getAsString()),
-                            HoverEvent.showText(Component.text(url.getAsString()))));
+                    Placeholder.styling("kofi_link", style -> style
+                            .withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create(url.getAsString())))
+                            .withHoverEvent(new HoverEvent.ShowText(Component.literal(url.getAsString())))));
         }
         if (kofi) {
             messages.send(source, MessageKey.PREMIUM_CODE, codeTag, copyTag);

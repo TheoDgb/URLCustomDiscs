@@ -1,8 +1,8 @@
 package com.urlcustomdiscs.mod.message;
 
 import com.urlcustomdiscs.disc.Disc;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
+import com.urlcustomdiscs.mod.message.text.TagResolver;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.players.NameAndId;
 

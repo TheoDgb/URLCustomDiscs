@@ -6,9 +6,9 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.message.MessageKey;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -67,8 +67,8 @@ public final class ListCommand implements SubCommand {
         for (Disc disc : all.subList(from, Math.min(from + PAGE_SIZE, all.size()))) {
             String command = "/customdisc give " + CommandContextSupport.quoteIfNeeded(disc.displayName());
             messages.send(source, messages.get(MessageKey.LIST_ENTRY, support.placeholders(disc, source))
-                    .clickEvent(ClickEvent.suggestCommand(command))
-                    .hoverEvent(HoverEvent.showText(messages.get(MessageKey.LIST_HOVER))));
+                    .withStyle(style -> style.withClickEvent(new ClickEvent.SuggestCommand(command))
+                            .withHoverEvent(new HoverEvent.ShowText(messages.get(MessageKey.LIST_HOVER)))));
         }
 
         if (page < pages) {

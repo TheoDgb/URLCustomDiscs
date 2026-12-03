@@ -7,7 +7,7 @@ import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.message.MessageKey;
 import com.urlcustomdiscs.mod.disc.DiscItems;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;

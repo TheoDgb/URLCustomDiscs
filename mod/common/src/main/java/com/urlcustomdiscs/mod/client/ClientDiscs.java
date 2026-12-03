@@ -14,7 +14,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.ConstantFloat;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -302,10 +302,10 @@ public final class ClientDiscs {
         }
     }
 
-    private static void overlay(MessageKey key, net.kyori.adventure.text.minimessage.tag.resolver.TagResolver... placeholders) {
+    private static void overlay(MessageKey key, com.urlcustomdiscs.mod.message.text.TagResolver... placeholders) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.gui.setOverlayMessage(UrlCustomDiscsMod.services().messages().getNative(key, placeholders), false);
+            minecraft.player.sendOverlayMessage(UrlCustomDiscsMod.services().messages().getNative(key, placeholders));
         }
     }
 
