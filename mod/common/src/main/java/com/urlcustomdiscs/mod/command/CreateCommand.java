@@ -5,15 +5,19 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.urlcustomdiscs.audio.AudioConversionException;
+import com.urlcustomdiscs.config.HostingMode;
 import com.urlcustomdiscs.creation.DiscCreator;
 import com.urlcustomdiscs.disc.AudioMode;
 import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.disc.DiscException;
 import com.urlcustomdiscs.disc.DiscNames;
 import com.urlcustomdiscs.message.MessageKey;
+import com.urlcustomdiscs.mod.clientmode.ClientModeCreator;
 import com.urlcustomdiscs.mod.disc.DiscItems;
 import com.urlcustomdiscs.mod.message.ModDiscPlaceholders;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
+import com.urlcustomdiscs.pack.PackHosting;
 import com.urlcustomdiscs.remote.ApiError;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.minecraft.commands.CommandSourceStack;
@@ -36,13 +40,16 @@ import java.util.function.IntConsumer;
 import java.util.stream.Stream;
 
 /**
- * {@code /customdisc create <mono|stereo> <name> <link or file>} (plugin: CreateCommand, API mode): a direct
- * link to an audio file, or a file of config/urlcustomdiscs/import. The name is one word or "quoted"; the
+ * {@code /customdisc create <mono|stereo> <name> <link or file>} (plugin: CreateCommand): a link (in API mode,
+ * a direct link to an audio file; self-hosted, also YouTube, SoundCloud...), or a file of
+ * config/urlcustomdiscs/import. The name is one word or "quoted"; the
  * source is the rest of the line. Recreating an existing name overwrites that disc.
  */
 public final class CreateCommand implements SubCommand {
 
     private static final List<String> AUDIO_EXTENSIONS = List.of(".mp3", ".ogg", ".wav");
+    /** Self-hosted (FFmpeg) and client mode also read FLAC. */
+    private static final List<String> AUDIO_EXTENSIONS_WITH_FLAC = List.of(".mp3", ".ogg", ".wav", ".flac");
 
     private final CommandContextSupport support;
 
@@ -139,7 +146,8 @@ public final class CreateCommand implements SubCommand {
             creationFuture = creation.createFromUrl(name.get(), mode, url.get(), creator, onQueued);
         } else {
             if (!isAudioFile(sourceText)) {
-                messages.send(source, MessageKey.CREATE_UNSUPPORTED_FORMAT);
+                messages.send(source, services.mode() == HostingMode.CLIENT
+                        ? MessageKey.CLIENT_UNSUPPORTED_FORMAT : MessageKey.CREATE_UNSUPPORTED_FORMAT);
                 return 0;
             }
             Optional<Path> file = importFile(sourceText);
@@ -184,7 +192,11 @@ public final class CreateCommand implements SubCommand {
             }
             services.messages().send(player, MessageKey.CREATE_GIVEN);
         }
-        // Players receive the new pack automatically.
+        // Otherwise players receive the new pack automatically.
+        if (services.mode() == HostingMode.SELF_HOSTED && services.hosting() == PackHosting.NONE) {
+            services.messages().send(source, MessageKey.CREATE_PACK_READY,
+                    Placeholder.unparsed("count", String.valueOf(result.packDiscCount())));
+        }
     }
 
     private void reportFailure(CommandSourceStack source, String name, Throwable error) {
@@ -192,6 +204,16 @@ public final class CreateCommand implements SubCommand {
         var messages = services.messages();
         Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
         switch (cause) {
+            case AudioConversionException conversion when conversion.reason() == AudioConversionException.Reason.TOOL_NOT_FOUND ->
+                    messages.send(source, MessageKey.CREATE_TOOL_MISSING, Placeholder.unparsed("tool", conversion.getMessage()));
+            case AudioConversionException conversion -> {
+                services.logger().warn("Conversion failed for {}: {}", name, conversion.getMessage());
+                messages.send(source, MessageKey.CREATE_FAILED,
+                        Placeholder.unparsed("name", name), Placeholder.unparsed("reason", conversion.getMessage()));
+            }
+            case ClientModeCreator.TooLargeException tooLarge -> messages.send(source, MessageKey.CLIENT_TOO_LARGE,
+                    Placeholder.unparsed("name", name), Placeholder.unparsed("size", String.valueOf(tooLarge.sizeMb())),
+                    Placeholder.unparsed("max", String.valueOf(tooLarge.maxMb())));
             case DiscException disc -> support.sendError(source, disc);
             case ApiError api -> reportApiError(source, name, api);
             default -> {
@@ -246,9 +268,10 @@ public final class CreateCommand implements SubCommand {
         return Optional.of(file);
     }
 
-    private static boolean isAudioFile(String fileName) {
+    private boolean isAudioFile(String fileName) {
         String lower = fileName.toLowerCase(Locale.ROOT);
-        return AUDIO_EXTENSIONS.stream().anyMatch(lower::endsWith);
+        List<String> extensions = support.services().mode() == HostingMode.API ? AUDIO_EXTENSIONS : AUDIO_EXTENSIONS_WITH_FLAC;
+        return extensions.stream().anyMatch(lower::endsWith);
     }
 
     private CompletableFuture<Suggestions> suggestImportFiles(CommandSourceStack source, SuggestionsBuilder builder) {
@@ -259,7 +282,7 @@ public final class CreateCommand implements SubCommand {
         try (Stream<Path> files = Files.list(support.services().importFolder())) {
             files.filter(Files::isRegularFile)
                     .map(path -> path.getFileName().toString())
-                    .filter(CreateCommand::isAudioFile)
+                    .filter(this::isAudioFile)
                     .filter(fileName -> fileName.toLowerCase(Locale.ROOT).startsWith(typed))
                     .sorted()
                     .forEach(builder::suggest);

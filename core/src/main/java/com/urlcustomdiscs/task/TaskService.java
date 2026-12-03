@@ -1,8 +1,5 @@
 package com.urlcustomdiscs.task;
 
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
-
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -12,7 +9,7 @@ import java.util.function.Supplier;
 
 /**
  * Single place to run work off the main thread (downloads, conversions, HTTP calls)
- * and to come back to it for anything that touches the Bukkit API.
+ * and to come back to the main server thread for anything that touches the game.
  *
  * <pre>{@code
  * tasks.supplyAsync(() -> downloader.download(url))
@@ -21,11 +18,12 @@ import java.util.function.Supplier;
  */
 public final class TaskService {
 
-    private final Plugin plugin;
+    private final Executor mainThread;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
-    public TaskService(Plugin plugin) {
-        this.plugin = plugin;
+    /** {@code mainThread} runs a task on the main server thread (the platform's scheduler). */
+    public TaskService(Executor mainThread) {
+        this.mainThread = mainThread;
     }
 
     public <T> CompletableFuture<T> supplyAsync(Supplier<T> supplier) {
@@ -38,11 +36,7 @@ public final class TaskService {
 
     /** Runs on the main server thread, immediately if already on it. */
     public void runSync(Runnable runnable) {
-        if (Bukkit.isPrimaryThread()) {
-            runnable.run();
-        } else if (plugin.isEnabled()) {
-            plugin.getServer().getScheduler().runTask(plugin, runnable);
-        }
+        mainThread.execute(runnable);
     }
 
     /** Executor for {@code thenXxxAsync(..., tasks.mainThread())}. */

@@ -8,7 +8,9 @@ public enum HostingMode {
     /** The URLCustomDiscs API converts the audio and hosts the packs. Direct audio links and files only. */
     API("api"),
     /** Everything runs on this server: FFmpeg, yt-dlp, the pack and its hosting. */
-    SELF_HOSTED("self-hosted");
+    SELF_HOSTED("self-hosted"),
+    /** Mod only: no pack, every player has the mod and receives the audio files from the server. */
+    CLIENT("client");
 
     private final String configName;
 

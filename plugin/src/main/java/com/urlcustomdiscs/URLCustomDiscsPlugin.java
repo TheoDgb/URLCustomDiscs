@@ -49,6 +49,7 @@ import com.urlcustomdiscs.pack.PackReactions;
 import com.urlcustomdiscs.pack.PackService;
 import com.urlcustomdiscs.pack.PackSizeWarning;
 import com.urlcustomdiscs.permission.DiscPermissions;
+import com.urlcustomdiscs.permission.Permissions;
 import com.urlcustomdiscs.remote.ApiBedrockPack;
 import com.urlcustomdiscs.remote.ApiClient;
 import com.urlcustomdiscs.remote.ApiDiscCreator;
@@ -59,7 +60,9 @@ import com.urlcustomdiscs.tool.Platform;
 import com.urlcustomdiscs.tool.Tool;
 import com.urlcustomdiscs.tool.ToolManager;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Chunk;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -102,7 +105,13 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         // 1. Core services
         this.configService = new ConfigService(this);
         this.messages = new Messages(this);
-        this.taskService = new TaskService(this);
+        this.taskService = new TaskService(runnable -> {
+            if (getServer().isPrimaryThread()) {
+                runnable.run();
+            } else if (isEnabled()) {
+                getServer().getScheduler().runTask(this, runnable);
+            }
+        });
         configService.load();
         messages.load();
 
@@ -185,8 +194,15 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
 
         // The hosting method is fixed until the next restart.
         PackHosting hosting = configService.get().resourcePack().hosting();
-        packService.addBuildListener(new PackSizeWarning(messages, taskService, getSLF4JLogger()));
-        packService.addBuildListener(new PackPublisher(configService, hosting,
+        packService.addBuildListener(new PackSizeWarning((key, sizeMb, limitMb) -> taskService.runSync(() -> {
+            for (Player player : getServer().getOnlinePlayers()) {
+                if (player.hasPermission(Permissions.DELETE)) {
+                    messages.send(player, key, Placeholder.unparsed("size", String.valueOf(sizeMb)),
+                            Placeholder.unparsed("limit", String.valueOf(limitMb)));
+                }
+            }
+        }), getSLF4JLogger()));
+        packService.addBuildListener(new PackPublisher(this::publisherSettings, hosting,
                 published -> taskService.runSync(() -> packDistributor.publish(published)), getSLF4JLogger()));
         if (hosting == PackHosting.HTTP_SERVER) {
             startHttpServer(paths.javaPack().resolve("URLCustomDiscs.zip"));
@@ -195,6 +211,12 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         // Bedrock players (Geyser): built after each Java pack, on the same thread.
         setUpBedrock(library);
         packService.requestBuild();
+    }
+
+    private PackPublisher.Settings publisherSettings() {
+        PluginConfig.ResourcePack settings = configService.get().resourcePack();
+        return new PackPublisher.Settings(settings.exportPath(), settings.copyPath(), settings.copyPublicUrl(),
+                settings.phpUploadUrl(), settings.phpPublicUrl(), settings.phpToken());
     }
 
     /** API mode: the API converts and builds both packs; this server only keeps the disc list. */
@@ -249,7 +271,8 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
             setUpGeyser(library);
         } else {
             packService.addBuildListener(new BedrockPackService(new BedrockPackBuilder(library), discService,
-                    configService, paths.bedrockPack(), paths.temp(), result -> { }, getSLF4JLogger()));
+                    () -> configService.get().bedrock().exportPath(), paths.bedrockPack(), paths.temp(), result -> { },
+                    getSLF4JLogger()));
             if (settings.exportPath().isEmpty()) {
                 getSLF4JLogger().warn("Geyser is not on this server: the Bedrock pack is built in {} but nobody uses it. "
                         + "Set bedrock.export-path to copy it to your Geyser.", paths.bedrockPack());
@@ -263,8 +286,8 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         GeyserIntegration geyser = new GeyserIntegration(this,
                 () -> service[0] == null ? Optional.empty() : service[0].latest(),
                 () -> configService.get().bedrock().reloadPrompt(), messages, getSLF4JLogger());
-        service[0] = new BedrockPackService(new BedrockPackBuilder(library), discService, configService,
-                paths.bedrockPack(), paths.temp(),
+        service[0] = new BedrockPackService(new BedrockPackBuilder(library), discService,
+                () -> configService.get().bedrock().exportPath(), paths.bedrockPack(), paths.temp(),
                 result -> taskService.runSync(() -> geyser.offerReload(result.version(), false)), getSLF4JLogger());
         packService.addBuildListener(service[0]);
         geyser.register();

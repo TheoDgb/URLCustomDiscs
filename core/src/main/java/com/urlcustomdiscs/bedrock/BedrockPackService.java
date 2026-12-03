@@ -1,6 +1,5 @@
 package com.urlcustomdiscs.bedrock;
 
-import com.urlcustomdiscs.config.ConfigService;
 import com.urlcustomdiscs.disc.DiscService;
 import com.urlcustomdiscs.pack.PackBuild;
 import com.urlcustomdiscs.pack.PackService;
@@ -12,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Rebuilds the Bedrock pack right after each Java pack build (on the pack thread), exports it when
@@ -23,18 +23,19 @@ public final class BedrockPackService implements PackService.BuildListener {
 
     private final BedrockPackBuilder builder;
     private final DiscService discs;
-    private final ConfigService config;
+    /** bedrock.export-path, read at each build; empty: no export. */
+    private final Supplier<String> exportPath;
     private final Path packDir;
     private final Path tempDir;
     private final Consumer<BedrockPackBuilder.Result> onNewVersion;
     private final Logger logger;
     private volatile BedrockPackBuilder.Result latest;
 
-    public BedrockPackService(BedrockPackBuilder builder, DiscService discs, ConfigService config, Path packDir,
+    public BedrockPackService(BedrockPackBuilder builder, DiscService discs, Supplier<String> exportPath, Path packDir,
                               Path tempDir, Consumer<BedrockPackBuilder.Result> onNewVersion, Logger logger) {
         this.builder = builder;
         this.discs = discs;
-        this.config = config;
+        this.exportPath = exportPath;
         this.packDir = packDir;
         this.tempDir = tempDir;
         this.onNewVersion = onNewVersion;
@@ -68,11 +69,11 @@ public final class BedrockPackService implements PackService.BuildListener {
 
     /** For Geyser on a proxy: the pack and the mapping are copied where the admin syncs them from. */
     private void export(BedrockPackBuilder.Result result) {
-        String exportPath = config.get().bedrock().exportPath();
-        if (exportPath.isEmpty()) {
+        String path = exportPath.get();
+        if (path == null || path.isEmpty()) {
             return;
         }
-        Path dir = Path.of(exportPath);
+        Path dir = Path.of(path);
         try {
             Files.createDirectories(dir);
             Files.copy(result.file(), dir.resolve(PACK_FILE), StandardCopyOption.REPLACE_EXISTING);

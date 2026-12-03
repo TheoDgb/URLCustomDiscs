@@ -2,6 +2,7 @@ package com.urlcustomdiscs.mod.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.urlcustomdiscs.config.HostingMode;
 import com.urlcustomdiscs.message.MessageKey;
 import com.urlcustomdiscs.mod.ModServices;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
@@ -29,8 +30,15 @@ public final class ModCommands {
                 new InfoCommand(support),
                 new RenameCommand(support),
                 new DeleteCommand(support),
-                new PremiumCommand(support),
                 new ReloadCommand(support)));
+        // The tools only exist in self-hosted mode; premium plans only in API mode.
+        switch (services.mode()) {
+            case SELF_HOSTED -> subCommands.add(new ToolsCommand(support));
+            case API -> subCommands.add(new PremiumCommand(support));
+            case CLIENT -> {
+                // Neither: no tools to install, no hosting to pay for.
+            }
+        }
         if (services.config().debug()) {
             subCommands.add(new DebugCommand(support));
         }

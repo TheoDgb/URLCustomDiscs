@@ -25,7 +25,7 @@ import java.util.stream.Stream;
  */
 public final class AudioDownloader {
 
-    private static final List<String> AUDIO_EXTENSIONS = List.of(".mp3", ".ogg", ".wav");
+    private static final List<String> AUDIO_EXTENSIONS = List.of(".mp3", ".ogg", ".wav", ".flac");
     private static final Duration DIRECT_TIMEOUT = Duration.ofMinutes(10);
     private static final Duration YT_DLP_TIMEOUT = Duration.ofMinutes(15);
 

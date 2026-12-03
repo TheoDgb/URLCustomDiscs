@@ -1,14 +1,18 @@
 package com.urlcustomdiscs.mod.disc;
 
+import com.urlcustomdiscs.jukebox.SlotKeys;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.component.CustomData;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Builds disc items: a real music disc that Minecraft plays itself, readable by vanilla clients.
@@ -23,6 +27,7 @@ public final class DiscItems {
 
     private static final String DATA_KEY = "urlcustomdiscs";
     private static final String DISC_ID = "disc_id";
+    private static final String SLOT_PREFIX = "slot_";
 
     private DiscItems() {
     }
@@ -40,6 +45,52 @@ public final class DiscItems {
             tag.put(DATA_KEY, data);
         });
         return item;
+    }
+
+    /** Slot the item plays when inserted in a jukebox, empty if it does not play one of our slots. */
+    public static OptionalInt slotOf(ItemStack item) {
+        if (item == null || item.isEmpty()) {
+            return OptionalInt.empty();
+        }
+        JukeboxPlayable playable = item.get(DataComponents.JUKEBOX_PLAYABLE);
+        if (playable == null) {
+            return OptionalInt.empty();
+        }
+        return playable.song().unwrapKey().map(key -> {
+            Identifier id = key.identifier();
+            if (!SlotKeys.NAMESPACE.equals(id.getNamespace()) || !id.getPath().startsWith(SLOT_PREFIX)) {
+                return OptionalInt.empty();
+            }
+            try {
+                int slot = Integer.parseInt(id.getPath().substring(SLOT_PREFIX.length()));
+                return slot >= 0 && slot < SlotKeys.SLOT_COUNT ? OptionalInt.of(slot) : OptionalInt.empty();
+            } catch (NumberFormatException e) {
+                return OptionalInt.empty();
+            }
+        }).orElse(OptionalInt.empty());
+    }
+
+    /**
+     * Turns a copy of a deleted disc into a disc that can no longer play: no song, default look, the given
+     * name. The disc id stays, so {@code /customdisc info} can still say which disc it was.
+     */
+    public static void neutralize(ItemStack item, Component name) {
+        item.remove(DataComponents.JUKEBOX_PLAYABLE);
+        item.set(DataComponents.ITEM_MODEL, item.getItem().components().get(DataComponents.ITEM_MODEL));
+        item.set(DataComponents.ITEM_NAME, name);
+    }
+
+    /** Points an existing copy to its disc's current slot and name (same as {@link #create}, in place). */
+    public static void update(HolderLookup.Provider registries, ItemStack item, int slot, String displayName) {
+        var song = registries.lookupOrThrow(Registries.JUKEBOX_SONG).getOrThrow(ModSlots.songKey(slot));
+        item.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(song));
+        item.set(DataComponents.ITEM_MODEL, ModSlots.id(slot));
+        item.set(DataComponents.ITEM_NAME, ModSlots.itemName(slot, displayName));
+    }
+
+    /** Whether the item already shows this name. */
+    public static boolean hasName(ItemStack item, int slot, String displayName) {
+        return ModSlots.itemName(slot, displayName).equals(item.get(DataComponents.ITEM_NAME));
     }
 
     /** Internal id stored on the item, empty if it is not one of our discs. */

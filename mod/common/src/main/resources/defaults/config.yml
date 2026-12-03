@@ -6,7 +6,13 @@ config-version: 1
 #   api          (default) the URLCustomDiscs API converts the audio and hosts the packs for free,
 #                within its limits (number of discs, length, size). Direct audio links (.mp3, .ogg, .wav...)
 #                and files from the import folder only: no YouTube or SoundCloud.
-#   self-hosted  not available yet in the mod.
+#   self-hosted  everything runs on this server: FFmpeg, yt-dlp (YouTube, SoundCloud...), the pack and
+#                its hosting (see resource-pack and tools below). No limits. Most game hosts block the
+#                tools or the extra port: check yours allows them.
+#   client       no resource pack: every player must have the URLCustomDiscs mod, and the server sends
+#                them the audio files directly (see client below). .ogg, .mp3, .wav and .flac files and
+#                direct links, no conversion, no limit but the file size. In singleplayer, the mod
+#                always uses this mode.
 mode: api
 
 api:
@@ -26,8 +32,73 @@ creation:
   # Give a newly created disc to the player who created it.
   give-to-creator: true
 
+bedrock:
+  # Bedrock players through Geyser.
+  #   auto  enabled when Geyser or Floodgate is installed on this server
+  #   on    always make the Bedrock pack (e.g. Geyser runs on a proxy: set export-path)
+  #   off   never
+  enabled: auto
+  # Copy the Bedrock pack and the Geyser item mapping to this folder, for a Geyser installed elsewhere
+  # (proxy). Put the .mcpack in that Geyser's packs/ folder (restart Geyser after each change) and the
+  # .json, once, in its custom_mappings/ folder. Empty: disabled.
+  export-path: ''
+  # Bedrock only loads packs when joining: offer Bedrock players a quick reconnection
+  # when new discs arrive.
+  reload-prompt: true
+
 resource-pack:
-  # Java players only.
+  # Java players only. Bedrock players: Geyser decides, with force-resource-packs in Geyser's config.
   # false: Java players may decline the pack (they just won't hear custom discs).
   # true: Java players who decline it are disconnected.
   required: false
+
+  # Self-hosted mode only: how Java players download the pack. Changing it needs a server restart.
+  #   http-server  served by the mod itself (open the port below on your firewall / host)
+  #   php-upload   uploaded to a PHP script on your web server (see extras/upload.php on GitHub)
+  #   copy         copied to a file served by a web server on the same machine
+  #   none         not sent: you distribute or merge the pack yourself (see export-path)
+  hosting: http-server
+
+  http-server:
+    port: 8085
+    # Base URL players use to reach this server, e.g. "http://play.example.com:8085".
+    # Empty: the address each player used to join, with the port above.
+    public-url: ''
+
+  php-upload:
+    url: https://example.com/urlcustomdiscs/upload.php
+    # Same secret as in upload.php.
+    token: change-me
+    public-url: https://example.com/urlcustomdiscs/URLCustomDiscs.zip
+
+  copy:
+    path: /var/www/html/URLCustomDiscs.zip
+    public-url: https://example.com/URLCustomDiscs.zip
+
+  # Self-hosted mode only. Also copy every new pack to this file, e.g. to merge it into your own pack.
+  # Empty: disabled. Relative paths start from the server folder.
+  export-path: ''
+
+tools:
+  # Tools of the self-hosted mode.
+  # auto: installed in config/urlcustomdiscs/bin/ and kept up to date by the mod.
+  # Anything else: the command or full path of a tool you installed yourself, e.g. /usr/bin/ffmpeg
+  ffmpeg: auto
+  # With ffmpeg: auto, ffprobe comes with it. Otherwise set it like ffmpeg.
+  ffprobe: auto
+  # Downloads audio from YouTube, SoundCloud and most other sites.
+  yt-dlp: auto
+  # JavaScript runtime that yt-dlp needs for YouTube.
+  deno: auto
+  # Check for updates of the auto tools at startup and install them.
+  auto-update: true
+
+client:
+  # Client mode only.
+  # true: players without the mod (vanilla, Bedrock) are disconnected with a message.
+  # false: they can play, but hear nothing from the custom discs.
+  require-mod: true
+  # Largest audio file accepted for a disc, in MB. 0: no limit.
+  max-file-size-mb: 100
+  # How fast new disc files are sent to each player, in KB per second (they keep playing meanwhile).
+  upload-speed-kb: 1024

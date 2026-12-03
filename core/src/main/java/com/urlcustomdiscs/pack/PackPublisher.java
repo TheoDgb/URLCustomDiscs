@@ -1,7 +1,5 @@
 package com.urlcustomdiscs.pack;
 
-import com.urlcustomdiscs.config.ConfigService;
-import com.urlcustomdiscs.config.PluginConfig;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -17,6 +15,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * After each build (on the pack thread): copies the pack where it must go (export, copy, PHP upload),
@@ -24,16 +23,21 @@ import java.util.function.Consumer;
  */
 public final class PackPublisher implements PackService.BuildListener {
 
+    /** The resource-pack options of config.yml, read again at each build. */
+    public record Settings(String exportPath, String copyPath, String copyPublicUrl,
+                           String phpUploadUrl, String phpPublicUrl, String phpToken) {
+    }
+
     private static final Duration UPLOAD_TIMEOUT = Duration.ofMinutes(5);
 
-    private final ConfigService config;
+    private final Supplier<Settings> config;
     private final PackHosting hosting;
     private final Consumer<PublishedPack> onPublished;
     private final Logger logger;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
 
     /** {@code hosting} is fixed at startup (changing it needs a restart); the other options are read live. */
-    public PackPublisher(ConfigService config, PackHosting hosting, Consumer<PublishedPack> onPublished, Logger logger) {
+    public PackPublisher(Supplier<Settings> config, PackHosting hosting, Consumer<PublishedPack> onPublished, Logger logger) {
         this.config = config;
         this.hosting = hosting;
         this.onPublished = onPublished;
@@ -42,7 +46,7 @@ public final class PackPublisher implements PackService.BuildListener {
 
     @Override
     public void onBuilt(PackBuild build) {
-        PluginConfig.ResourcePack settings = config.get().resourcePack();
+        Settings settings = config.get();
 
         if (!settings.exportPath().isEmpty()) {
             try {

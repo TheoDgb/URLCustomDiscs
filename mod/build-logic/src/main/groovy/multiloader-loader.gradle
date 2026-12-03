@@ -41,6 +41,10 @@ dependencies {
     bundled("net.kyori:adventure-text-minimessage:${adventure_version}")
     bundled("net.kyori:adventure-text-serializer-gson:${adventure_version}")
     bundled("org.yaml:snakeyaml:${snakeyaml_version}")
+    // Bedrock forms only take plain text with § colors.
+    bundled("net.kyori:adventure-text-serializer-legacy:${adventure_version}")
+    // Provided by Geyser when it is installed; the mod only touches it then.
+    compileOnly("org.geysermc.geyser:api:${geyser_api_version}")
 }
 
 // Every library jar of "bundled", dependencies included, as "group:name:version". Jar-in-jar (Fabric's include,
@@ -61,12 +65,26 @@ tasks.named('compileJava', JavaCompile) {
     source(configurations.commonJava, configurations.coreJava)
 }
 
+// messages.yml of the mod: the plugin's, with the mod's folder, plus the mod-only messages (client mode).
+def assembleModMessages = tasks.register('assembleModMessages') {
+    def pluginMessages = rootProject.file('plugin/src/main/resources/messages.yml')
+    def modMessages = rootProject.file('mod/common/src/main/messages/messages-mod.yml')
+    def output = layout.buildDirectory.dir('generated/mod-messages')
+    inputs.files(pluginMessages, modMessages)
+    outputs.dir(output)
+    doLast {
+        def file = new File(output.get().asFile, 'defaults/messages.yml')
+        file.parentFile.mkdirs()
+        // The plugin's folder is plugins/URLCustomDiscs/, the mod's config/urlcustomdiscs/.
+        def text = pluginMessages.getText('UTF-8').replace('plugins/URLCustomDiscs/', 'config/urlcustomdiscs/')
+        file.setText(text.stripTrailing() + '\n' + modMessages.getText('UTF-8'), 'UTF-8')
+    }
+}
+
 processResources {
     dependsOn(configurations.commonResources, configurations.coreResources)
     from(configurations.commonResources)
     from(configurations.coreResources)
     // Same messages as the plugin: one file to translate and keep up to date.
-    from(rootProject.file('plugin/src/main/resources/messages.yml')) {
-        into('defaults')
-    }
+    from(assembleModMessages)
 }

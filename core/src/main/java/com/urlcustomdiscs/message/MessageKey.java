@@ -126,7 +126,15 @@ public enum MessageKey {
     API_DOWNLOAD_FAILED("api.download-failed"),
     API_NOT_AUDIO_LINK("api.not-audio-link"),
     API_UNSUPPORTED_AUDIO("api.unsupported-audio"),
-    API_OTHER("api.other");
+    API_OTHER("api.other"),
+
+    // Mod only, client mode (the mod adds these messages to its messages.yml).
+    CLIENT_UNSUPPORTED_FORMAT("client.unsupported-format"),
+    CLIENT_NOT_AUDIO_LINK("client.not-audio-link"),
+    CLIENT_TOO_LARGE("client.too-large"),
+    CLIENT_MOD_REQUIRED("client.mod-required"),
+    CLIENT_DOWNLOADING("client.downloading"),
+    CLIENT_DOWNLOADED("client.downloaded");
 
     private final String path;
 

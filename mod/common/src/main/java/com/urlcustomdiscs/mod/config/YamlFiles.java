@@ -41,6 +41,17 @@ public final class YamlFiles {
         }
     }
 
+    /** The default file shipped in the jar, as text. */
+    public static String readDefaultText(String name) throws IOException {
+        try (InputStream in = openDefault(name)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    public static Map<String, Object> parse(String text) {
+        return asMap(yaml().load(text));
+    }
+
     /** Value at a dotted path ("api.url"), or null. */
     public static Object get(Map<String, Object> root, String path) {
         Object current = root;

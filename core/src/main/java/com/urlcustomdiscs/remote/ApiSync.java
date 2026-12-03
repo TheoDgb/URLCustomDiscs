@@ -187,6 +187,30 @@ public final class ApiSync {
         return future;
     }
 
+    /**
+     * Refuses a file over the plan's audio size before sending it. The API refuses it too, but as soon as it reads
+     * the size, while the file is still being sent: the connection breaks and the answer is lost, which looked like
+     * "API unreachable" (big WAV files).
+     */
+    private void checkUploadSize(Path file) throws ApiError {
+        JsonObject current = limits;
+        if (current == null || !current.has("maxAudioMegabytes")) {
+            return;
+        }
+        long maxMegabytes = current.get("maxAudioMegabytes").getAsLong();
+        long size;
+        try {
+            size = Files.size(file);
+        } catch (IOException e) {
+            throw new ApiError("LOCAL_FILE", "Cannot read " + file.getFileName() + ": " + e.getMessage(), null);
+        }
+        if (size > maxMegabytes * 1024 * 1024) {
+            JsonObject details = new JsonObject();
+            details.addProperty("maxMegabytes", maxMegabytes);
+            throw new ApiError("AUDIO_TOO_LARGE", "The audio file is larger than " + maxMegabytes + " MB.", details);
+        }
+    }
+
     /** Limits of this server's plan (maxDiscs...), once connected. */
     public JsonObject limits() {
         return limits;
@@ -253,6 +277,7 @@ public final class ApiSync {
         audio.addProperty("disc", reserved.reservation().id());
         audio.addProperty("mode", mode.name().toLowerCase(Locale.ROOT));
         if (file != null) {
+            checkUploadSize(file);
             audio.addProperty("upload", client.upload(state.token(), file));
         } else {
             audio.addProperty("url", url.toString());

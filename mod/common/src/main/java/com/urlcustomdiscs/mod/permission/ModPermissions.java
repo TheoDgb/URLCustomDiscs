@@ -4,47 +4,96 @@ import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.mod.config.ModConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionSet;
 
 import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Who may do what, with Minecraft's operator levels and the same defaults as the plugin's permissions:
- * every player can create discs from links, list them and see their details; the rest is for operators
- * (level 2, like /give). Permission mods (LuckPerms...) are not supported yet.
+ * Who may do what. Same nodes and defaults as the plugin's permissions: every player can create discs from links,
+ * list them and see their details; the rest is for operators (level 2, like /give). A permission mod (LuckPerms...)
+ * can change them for each player or group, through the loader's permission API (see {@link PermissionHook}).
  */
 public final class ModPermissions {
 
     public enum Action {
-        USE(Commands.LEVEL_ALL),
-        CREATE_URL(Commands.LEVEL_ALL),
-        LIST(Commands.LEVEL_ALL),
-        INFO(Commands.LEVEL_ALL),
-        CREATE_FILE(Commands.LEVEL_GAMEMASTERS),
-        GIVE(Commands.LEVEL_GAMEMASTERS),
-        RENAME(Commands.LEVEL_GAMEMASTERS),
-        DELETE(Commands.LEVEL_GAMEMASTERS),
-        PREMIUM(Commands.LEVEL_GAMEMASTERS),
-        RELOAD(Commands.LEVEL_GAMEMASTERS),
-        OVERWRITE_OTHERS(Commands.LEVEL_GAMEMASTERS),
-        DEBUG(Commands.LEVEL_GAMEMASTERS);
+        USE("use", PermissionLevel.ALL),
+        CREATE_URL("create.url", PermissionLevel.ALL),
+        LIST("list", PermissionLevel.ALL),
+        INFO("info", PermissionLevel.ALL),
+        CREATE_FILE("create.file", PermissionLevel.GAMEMASTERS),
+        GIVE("give", PermissionLevel.GAMEMASTERS),
+        RENAME("rename", PermissionLevel.GAMEMASTERS),
+        DELETE("delete", PermissionLevel.GAMEMASTERS),
+        PREMIUM("premium", PermissionLevel.GAMEMASTERS),
+        TOOLS("tools", PermissionLevel.GAMEMASTERS),
+        RELOAD("reload", PermissionLevel.GAMEMASTERS),
+        OVERWRITE_OTHERS("overwrite.others", PermissionLevel.GAMEMASTERS),
+        DEBUG("debug", PermissionLevel.GAMEMASTERS);
 
-        private final PermissionCheck check;
+        /** Namespace of every node: urlcustomdiscs.create.url... */
+        public static final String NAMESPACE = "urlcustomdiscs";
 
-        Action(PermissionCheck check) {
-            this.check = check;
+        private final String path;
+        private final PermissionLevel defaultLevel;
+
+        Action(String path, PermissionLevel defaultLevel) {
+            this.path = path;
+            this.defaultLevel = defaultLevel;
+        }
+
+        /** "create.url" (the node without the namespace). */
+        public String path() {
+            return path;
+        }
+
+        /** "urlcustomdiscs.create.url", as in the plugin. */
+        public String node() {
+            return NAMESPACE + "." + path;
+        }
+
+        /** Who has it when no permission mod decides: operators of this level or higher. */
+        public PermissionLevel defaultLevel() {
+            return defaultLevel;
+        }
+
+        /** The default, with Minecraft's own operator levels. */
+        public boolean hasByDefault(PermissionSet permissions) {
+            return switch (defaultLevel) {
+                case ALL -> Commands.LEVEL_ALL.check(permissions);
+                case MODERATORS -> Commands.LEVEL_MODERATORS.check(permissions);
+                case GAMEMASTERS -> Commands.LEVEL_GAMEMASTERS.check(permissions);
+                case ADMINS -> Commands.LEVEL_ADMINS.check(permissions);
+                case OWNERS -> Commands.LEVEL_OWNERS.check(permissions);
+            };
         }
     }
 
-    private final Supplier<ModConfig> config;
+    /** The loader's permission API; permission mods answer through it. */
+    @FunctionalInterface
+    public interface PermissionHook {
+        /** Operator levels only (no permission API on this loader). */
+        PermissionHook OPERATOR_LEVELS = (source, action) -> action.hasByDefault(source.permissions());
 
-    public ModPermissions(Supplier<ModConfig> config) {
+        boolean has(CommandSourceStack source, Action action);
+    }
+
+    private final Supplier<ModConfig> config;
+    private final PermissionHook hook;
+
+    public ModPermissions(Supplier<ModConfig> config, PermissionHook hook) {
         this.config = config;
+        this.hook = hook;
     }
 
     public boolean has(CommandSourceStack source, Action action) {
-        return action.check.check(source.permissions());
+        try {
+            return hook.has(source, action);
+        } catch (RuntimeException e) {
+            // The permission API is not ready (or a permission mod failed): Minecraft's levels still apply.
+            return action.hasByDefault(source.permissions());
+        }
     }
 
     /** Recreating an existing name: needs a create right AND the right to delete, as in the plugin. */

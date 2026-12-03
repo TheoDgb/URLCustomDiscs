@@ -1,12 +1,6 @@
 package com.urlcustomdiscs.pack;
 
 import com.urlcustomdiscs.message.MessageKey;
-import com.urlcustomdiscs.message.Messages;
-import com.urlcustomdiscs.permission.Permissions;
-import com.urlcustomdiscs.task.TaskService;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -14,10 +8,16 @@ import java.nio.file.Files;
 
 /**
  * Self-hosted mode: Java clients refuse a server resource pack over 250 MB, and then get no custom disc at all.
- * After each build, warns the console and the online admins (urlcustomdiscs.delete) once the pack gets close.
+ * After each build, warns the console and the online admins once the pack gets close.
  * (In API mode, the API refuses packs over the plan's limit, far below that.)
  */
 public final class PackSizeWarning implements PackService.BuildListener {
+
+    /** Tells the online admins (those who may delete discs). Called on the pack thread. */
+    @FunctionalInterface
+    public interface AdminNotifier {
+        void notifyAdmins(MessageKey key, long sizeMb, long limitMb);
+    }
 
     private static final long MEGABYTE = 1024 * 1024;
     /** The game's limit for a server resource pack. */
@@ -25,13 +25,11 @@ public final class PackSizeWarning implements PackService.BuildListener {
     /** Warn from 90 % of the limit, while there is still room to react. */
     private static final long WARN_FROM_MB = 225;
 
-    private final Messages messages;
-    private final TaskService tasks;
+    private final AdminNotifier admins;
     private final Logger logger;
 
-    public PackSizeWarning(Messages messages, TaskService tasks, Logger logger) {
-        this.messages = messages;
-        this.tasks = tasks;
+    public PackSizeWarning(AdminNotifier admins, Logger logger) {
+        this.admins = admins;
         this.logger = logger;
     }
 
@@ -53,15 +51,6 @@ public final class PackSizeWarning implements PackService.BuildListener {
         } else {
             logger.warn("The disc resource pack is {} MB; Java clients refuse packs over {} MB.", sizeMb, JAVA_LIMIT_MB);
         }
-        MessageKey key = over ? MessageKey.PACK_SIZE_OVER : MessageKey.PACK_SIZE_WARNING;
-        tasks.runSync(() -> {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (player.hasPermission(Permissions.DELETE)) {
-                    messages.send(player, key,
-                            Placeholder.unparsed("size", String.valueOf(sizeMb)),
-                            Placeholder.unparsed("limit", String.valueOf(JAVA_LIMIT_MB)));
-                }
-            }
-        });
+        admins.notifyAdmins(over ? MessageKey.PACK_SIZE_OVER : MessageKey.PACK_SIZE_WARNING, sizeMb, JAVA_LIMIT_MB);
     }
 }

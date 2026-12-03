@@ -1,0 +1,11 @@
+
+# Mod only: client mode (no resource pack, every player has the mod).
+client:
+  unsupported-format: "<prefix> <red>Only .ogg, .mp3, .wav and .flac files are supported.</red>"
+  not-audio-link: "<prefix> <red>Use a direct link to an .ogg, .mp3, .wav or .flac file. YouTube and other websites cannot be used in client mode.</red>"
+  too-large: "<prefix> <red><white><name></white> is too large: <size> MB, the limit is <max> MB (client.max-file-size-mb).</red>"
+  # Shown when a player without the mod is disconnected (no prefix: it is a disconnection screen).
+  mod-required: "<gold>This server's music discs need the URLCustomDiscs mod.</gold>\n<gray>Install it (Fabric or NeoForge), then join again.</gray>"
+  # Shown to the player while new discs download from the server.
+  downloading: "<gray>Downloading <white><count></white> disc(s) from the server (<size> MB)...</gray>"
+  downloaded: "<gray>Discs ready.</gray>"

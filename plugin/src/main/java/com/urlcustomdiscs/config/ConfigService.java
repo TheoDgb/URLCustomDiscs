@@ -43,6 +43,10 @@ public final class ConfigService {
             plugin.getSLF4JLogger().warn("Unknown mode '{}', using api.", modeValue);
             return HostingMode.API;
         });
+        if (mode == HostingMode.CLIENT) {
+            plugin.getSLF4JLogger().warn("mode: client only exists in the URLCustomDiscs mod (Fabric, NeoForge). Using api.");
+            mode = HostingMode.API;
+        }
         String apiUrl = yaml.getString("api.url", "https://ucd.theodgb.dev").strip();
         while (apiUrl.endsWith("/")) {
             apiUrl = apiUrl.substring(0, apiUrl.length() - 1);
