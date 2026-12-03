@@ -6,7 +6,7 @@ import com.urlcustomdiscs.config.HostingMode;
 import com.urlcustomdiscs.message.MessageKey;
 import com.urlcustomdiscs.mod.ModServices;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 

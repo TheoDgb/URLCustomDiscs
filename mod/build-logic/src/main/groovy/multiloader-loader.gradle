@@ -38,11 +38,9 @@ dependencies {
     coreResources(project(path: ':core', configuration: 'coreResources'))
 
     bundled("org.tukaani:xz:${xz_version}")
-    bundled("net.kyori:adventure-text-minimessage:${adventure_version}")
-    bundled("net.kyori:adventure-text-serializer-gson:${adventure_version}")
     bundled("org.yaml:snakeyaml:${snakeyaml_version}")
-    // Bedrock forms only take plain text with § colors.
-    bundled("net.kyori:adventure-text-serializer-legacy:${adventure_version}")
+    // No Adventure (MiniMessage): Geyser and other mods ship their own version of it, and two versions of the
+    // same library clash. The mod reads messages itself (message/text/MiniText).
     // Provided by Geyser when it is installed; the mod only touches it then.
     compileOnly("org.geysermc.geyser:api:${geyser_api_version}")
 }

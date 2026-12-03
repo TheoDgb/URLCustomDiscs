@@ -14,7 +14,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.ConstantFloat;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -81,6 +81,10 @@ public final class ClientDiscs {
     /** Read by the sound thread: replaced as a whole. */
     private static volatile Map<Integer, Slot> slots = Map.of();
     private static volatile boolean active;
+    /** Changes with every disc list: disc texts already translated are translated again. */
+    private static volatile int generation;
+    /** "urlcustomdiscs.slot." (disc names and jukebox descriptions). */
+    public static final String TRANSLATION_PREFIX = SlotKeys.NAMESPACE + ".slot.";
     /** Game thread only. */
     private static final Map<String, Download> downloads = new HashMap<>();
     private static final Map<Integer, WeighedSoundEvents> soundEvents = new ConcurrentHashMap<>();
@@ -122,6 +126,7 @@ public final class ClientDiscs {
         }
         slots = Map.copyOf(next);
         active = true;
+        generation++;
         soundEvents.clear();
         if (!missing.isEmpty()) {
             toServer.accept(new AudioRequestPayload(missing));
@@ -149,6 +154,7 @@ public final class ClientDiscs {
     public static void onDisconnect() {
         active = false;
         slots = Map.of();
+        generation++;
         soundEvents.clear();
         downloads.clear();
         WRITER.execute(ClientDiscs::deletePartFiles);
@@ -281,6 +287,10 @@ public final class ClientDiscs {
         return DiscAudioStream.open(file, slot.format(), slot.stereo() ? 2 : 1);
     }
 
+    public static int generation() {
+        return generation;
+    }
+
     /** The disc name of a slot, for "Now playing" and item names; null when not ours. */
     public static String name(String translationKey) {
         if (!active || !translationKey.startsWith(SlotKeys.NAMESPACE + ".slot.")) {
@@ -302,10 +312,10 @@ public final class ClientDiscs {
         }
     }
 
-    private static void overlay(MessageKey key, net.kyori.adventure.text.minimessage.tag.resolver.TagResolver... placeholders) {
+    private static void overlay(MessageKey key, com.urlcustomdiscs.mod.message.text.TagResolver... placeholders) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.gui.setOverlayMessage(UrlCustomDiscsMod.services().messages().getNative(key, placeholders), false);
+            minecraft.player.sendOverlayMessage(UrlCustomDiscsMod.services().messages().getNative(key, placeholders));
         }
     }
 

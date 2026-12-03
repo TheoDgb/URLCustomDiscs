@@ -6,8 +6,8 @@ import com.urlcustomdiscs.message.MessageKey;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
 import com.urlcustomdiscs.tool.Tool;
 import com.urlcustomdiscs.tool.ToolManager;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
+import com.urlcustomdiscs.mod.message.text.TagResolver;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 

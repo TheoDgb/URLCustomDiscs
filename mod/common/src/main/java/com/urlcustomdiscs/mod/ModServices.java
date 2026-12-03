@@ -40,7 +40,7 @@ import com.urlcustomdiscs.remote.ApiSync;
 import com.urlcustomdiscs.task.TaskService;
 import com.urlcustomdiscs.tool.Tool;
 import com.urlcustomdiscs.tool.ToolManager;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;

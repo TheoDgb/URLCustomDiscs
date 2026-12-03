@@ -6,6 +6,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.JukeboxPlayable;
@@ -91,6 +93,17 @@ public final class DiscItems {
     /** Whether the item already shows this name. */
     public static boolean hasName(ItemStack item, int slot, String displayName) {
         return ModSlots.itemName(slot, displayName).equals(item.get(DataComponents.ITEM_NAME));
+    }
+
+    /**
+     * A full inventory: the disc lands at the player's feet, for them alone to pick up. (Not Player.drop, whose
+     * signature changes between Minecraft versions.)
+     */
+    public static void dropAt(ServerPlayer player, ItemStack item) {
+        ItemEntity entity = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), item);
+        entity.setNoPickUpDelay();
+        entity.setTarget(player.getUUID());
+        player.level().addFreshEntity(entity);
     }
 
     /** Internal id stored on the item, empty if it is not one of our discs. */

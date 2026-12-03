@@ -19,7 +19,7 @@ import com.urlcustomdiscs.mod.message.ModDiscPlaceholders;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
 import com.urlcustomdiscs.pack.PackHosting;
 import com.urlcustomdiscs.remote.ApiError;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.urlcustomdiscs.mod.message.text.Placeholder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
@@ -188,7 +188,7 @@ public final class CreateCommand implements SubCommand {
         if (!result.replaced() && services.config().giveToCreator() && player != null && !player.hasDisconnected()) {
             ItemStack item = DiscItems.create(source.getServer().registryAccess(), disc.id(), disc.slot(), disc.displayName());
             if (!player.getInventory().add(item)) {
-                player.drop(item, false);
+                DiscItems.dropAt(player, item);
             }
             services.messages().send(player, MessageKey.CREATE_GIVEN);
         }
