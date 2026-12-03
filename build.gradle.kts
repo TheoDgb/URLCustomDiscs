@@ -1,8 +1,8 @@
 plugins {
     // Mod build plugins, applied in mod/fabric and mod/neoforge. Newer versions:
     // https://fabricmc.net/develop/ (Loom) and https://projects.neoforged.net/neoforged/moddevgradle
-    id("net.fabricmc.fabric-loom") version "1.16.3" apply false
-    id("net.neoforged.moddev") version "2.0.141" apply false
+    id("net.fabricmc.fabric-loom") version "1.18.1" apply false
+    id("net.neoforged.moddev") version "2.0.147" apply false
 }
 
 // Settings shared by every Java module. Each module applies its own plugins in its build.gradle.kts.

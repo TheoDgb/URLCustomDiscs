@@ -63,7 +63,7 @@ public final class GiveCommand implements SubCommand {
         ItemStack item = DiscItems.create(source.getServer().registryAccess(), disc.id(), disc.slot(), disc.displayName());
         // A full inventory drops the disc at the player's feet instead of losing it.
         if (!target.getInventory().add(item)) {
-            target.drop(item, false);
+            DiscItems.dropAt(target, item);
         }
 
         var messages = support.services().messages();
