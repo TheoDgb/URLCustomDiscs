@@ -10,7 +10,7 @@
 </p>
 
 <p align="center"><b>Your own music discs, in game, from a simple link.</b><br>
-Paper 26.1+ · Java and Bedrock players · Nothing to host</p>
+Paper 26.1+ · Fabric & NeoForge 26.1.2 to 26.3 · Java and Bedrock players · Nothing to host</p>
 
 ---
 
@@ -46,7 +46,7 @@ and can be stored in chests or given to friends.
 
 1. Download `URLCustomDiscs.jar` from [Modrinth](https://modrinth.com/plugin/url-custom-discs) or the
    [Releases](https://github.com/TheoDgb/URLCustomDiscs/releases) page.
-2. Put it in your server's `plugins` folder and start the server.
+2. Put it in your server's `plugins` folder and start the server. (Modded server? See Mod.)
 3. In game, create your first disc:
 
    ```
@@ -138,6 +138,62 @@ the plugin copies two files there:
 </details>
 
 Known limit: on Bedrock, the same disc playing in two jukeboxes at once is only heard from the last one.
+
+<a id="mod"></a>
+## Mod (Fabric / NeoForge)
+
+URLCustomDiscs also exists as a **mod**, for modded servers and singleplayer. Same commands, same discs, same
+API: everything on this page applies, with the files in `config/urlcustomdiscs/` instead of
+`plugins/URLCustomDiscs/`.
+
+1. Download the file for your loader **and** your Minecraft version from
+   [Modrinth](https://modrinth.com/plugin/url-custom-discs) (Fabric also needs
+   [Fabric API](https://modrinth.com/mod/fabric-api)).
+2. Put it in the server's `mods` folder and start the server.
+
+In the default **API mode**, players do **not** need the mod: vanilla Java players (and Bedrock players with Geyser) get the disc pack as with the plugin. The mod adds a third mode, only for modded servers:
+
+### Client mode
+
+Set `mode: client` in `config.yml`. There is no resource pack at all: **every player installs the mod** too, and the server sends them the audio files directly, which their game plays as it is.
+
+- ✅ **No pack, no API, nothing to host**: works on any host, with no extra port
+- ✅ **No conversion**: `.ogg`, `.mp3`, `.wav` and `.flac` files, kept as they are
+- ✅ **Singleplayer**: the mod always uses client mode in a singleplayer world (and LAN)
+- ✅ The same links as the API (Discord, Google Drive, Dropbox, any link to an audio file) and `import/` files
+- ❌ No YouTube, SoundCloud or other streaming sites (they need [self-hosted mode](#self-hosted))
+- ❌ Players without the mod (and Bedrock players) are disconnected with a message saying to install it (`client.require-mod: false` lets them play, without hearing the discs)
+
+Players download each new disc once, in the background (1 MB/s by default), and keep it in `.minecraft/urlcustomdiscs-cache/`. Files are limited to 100 MB (`client.max-file-size-mb`). MP3 files must be 32 kHz or more (lower is rare: low-quality files, often voice recordings), and OGG files must be Vorbis (not Opus).
+
+<details>
+<summary>Which mode for a modded server?</summary>
+
+| | API (default) | Self-hosted | Client |
+|---|---|---|---|
+| Players need the mod | No | No | **Yes** |
+| Works on any host | ✅ | ❌ (port, programs) | ✅ |
+| YouTube, SoundCloud… | ❌ | ✅ | ❌ |
+| Limits | Free / Premium | None | File size only |
+| Bedrock players (Geyser) | ✅ | ✅ | ❌ |
+
+</details>
+
+<details>
+<summary>Permissions with LuckPerms (mod)</summary>
+
+The mod uses the same permission nodes as the plugin (see [Permissions](#permissions)), through the loader's permission API: LuckPerms and other permission mods work out of the box. Without one, the defaults apply (everyone / operators). There is no `urlcustomdiscs.admin` node in the mod: give `urlcustomdiscs.*` instead.
+
+</details>
+
+<details>
+<summary>Good to know (mod)</summary>
+
+- `messages.yml` supports colors, decorations, click and hover actions, but not gradients (`<gradient>`,
+  `<rainbow>`): they are shown as written.
+- There is no `/customdisc version` command: the version is in the file name and in your mods list.
+
+</details>
 
 ## Free and Premium
 
@@ -327,6 +383,7 @@ URLCustomDiscs is made by [TheoDgb](https://github.com/TheoDgb). It is **free fo
 
 ## Disclaimer
 
-Only create discs from audio you have the right to use. By using the API, you accept its [terms](TERMS.md).
-The API stores your server's discs and packs and, for Premium, the e-mail of your Ko-fi account. It stores
-nothing about your players.
+Only create discs from audio you have the right to use.
+- **API mode:** by using the API, you accept its [terms](TERMS.md). The API stores your server's discs and packs and, for Premium, the e-mail of your Ko-fi account. It stores nothing about your players.
+- **Self-hosted mode:** nothing is sent to the API. Your server downloads the songs and hosts the pack itself.
+- **Client mode (mod):** nothing is sent to the API. Your server sends the audio files to the players, who keep a copy in their game folder.
