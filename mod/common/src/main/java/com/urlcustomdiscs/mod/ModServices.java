@@ -5,6 +5,7 @@ import com.urlcustomdiscs.audio.AudioDownloader;
 import com.urlcustomdiscs.audio.AudioLibrary;
 import com.urlcustomdiscs.bedrock.BedrockPackBuilder;
 import com.urlcustomdiscs.bedrock.BedrockPackService;
+import com.urlcustomdiscs.bedrock.GeyserTranslations;
 import com.urlcustomdiscs.config.HostingMode;
 import com.urlcustomdiscs.creation.DiscCreationService;
 import com.urlcustomdiscs.creation.DiscCreator;
@@ -290,6 +291,10 @@ public final class ModServices {
     private void setUpGeyser(java.util.function.Supplier<ModApiBedrockPack.Latest> latest) {
         if (platform.geyserLoaded()) {
             ModGeyser created = new ModGeyser(latest, () -> config().bedrockReloadPrompt(), messages, logger);
+            // Disc names in Bedrock's Now Playing (Geyser shows "Custom disc" otherwise).
+            GeyserTranslations names = new GeyserTranslations(discs::all, logger);
+            created.setOnSession(names::refresh);
+            discs.addListener(names.listener());
             created.register();
             this.geyser = created;
             packs.useBedrockCheck(ModGeyser::isBedrockPlayer);

@@ -62,6 +62,13 @@ public final class GeyserIntegration {
         return uuid -> GeyserApi.api().isBedrockPlayer(uuid);
     }
 
+    /** Run as each Bedrock player connects, before the packs (Geyser's texts are loaded by then). */
+    private volatile Runnable onSession = () -> { };
+
+    public void setOnSession(Runnable onSession) {
+        this.onSession = onSession;
+    }
+
     public void register() {
         var bus = GeyserApi.api().eventBus();
         EventRegistrar owner = EventRegistrar.of(plugin);
@@ -70,6 +77,7 @@ public final class GeyserIntegration {
     }
 
     private void onLoadResourcePacks(SessionLoadResourcePacksEvent event) {
+        onSession.run();
         Optional<BedrockPackBuilder.Result> latest = latestPack.get();
         if (latest.isEmpty()) {
             return;

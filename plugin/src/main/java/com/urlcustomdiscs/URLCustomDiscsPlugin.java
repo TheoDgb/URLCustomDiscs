@@ -6,6 +6,7 @@ import com.urlcustomdiscs.audio.AudioLibrary;
 import com.urlcustomdiscs.bedrock.BedrockPackBuilder;
 import com.urlcustomdiscs.bedrock.BedrockPackService;
 import com.urlcustomdiscs.bedrock.GeyserIntegration;
+import com.urlcustomdiscs.bedrock.GeyserTranslations;
 import com.urlcustomdiscs.bedrock.GeyserMapping;
 import com.urlcustomdiscs.command.CommandSupport;
 import com.urlcustomdiscs.command.CreateCommand;
@@ -231,6 +232,7 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
                 GeyserIntegration geyser = new GeyserIntegration(this,
                         () -> holder[0].latest(), () -> configService.get().bedrock().reloadPrompt(), messages, getSLF4JLogger());
                 onNewVersion = result -> taskService.runSync(() -> geyser.offerReload(result.version(), false));
+                addGeyserNames(geyser);
                 geyser.register();
                 this.bedrockReloadDebug = () -> geyser.offerReload(geyser.currentVersion(), true);
                 installGeyserMappingIfMissing();
@@ -290,9 +292,17 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
                 () -> configService.get().bedrock().exportPath(), paths.bedrockPack(), paths.temp(),
                 result -> taskService.runSync(() -> geyser.offerReload(result.version(), false)), getSLF4JLogger());
         packService.addBuildListener(service[0]);
+        addGeyserNames(geyser);
         geyser.register();
         this.bedrockReloadDebug = () -> geyser.offerReload(geyser.currentVersion(), true);
         installGeyserMappingIfMissing();
+    }
+
+    /** Disc names in Bedrock's Now Playing, kept up to date (until now only the names known at startup). */
+    private void addGeyserNames(GeyserIntegration geyser) {
+        GeyserTranslations names = new GeyserTranslations(discService::all, getSLF4JLogger());
+        geyser.setOnSession(names::refresh);
+        discService.addListener(names.listener());
     }
 
     /** Normally done at bootstrap; a Geyser installed during this run only gets it now (restart needed). */
