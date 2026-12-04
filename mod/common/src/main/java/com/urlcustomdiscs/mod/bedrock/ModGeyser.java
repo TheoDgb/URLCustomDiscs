@@ -53,6 +53,13 @@ public final class ModGeyser implements EventRegistrar {
         return GeyserApi.api().isBedrockPlayer(uuid);
     }
 
+    /** Run as each Bedrock player connects, before the packs (Geyser's texts are loaded by then). */
+    private volatile Runnable onSession = () -> { };
+
+    public void setOnSession(Runnable onSession) {
+        this.onSession = onSession;
+    }
+
     public void register() {
         var bus = GeyserApi.api().eventBus();
         bus.subscribe(this, SessionLoadResourcePacksEvent.class, this::onLoadResourcePacks);
@@ -60,6 +67,7 @@ public final class ModGeyser implements EventRegistrar {
     }
 
     private void onLoadResourcePacks(SessionLoadResourcePacksEvent event) {
+        onSession.run();
         ModApiBedrockPack.Latest latest = latestPack.get();
         if (latest == null) {
             return;
