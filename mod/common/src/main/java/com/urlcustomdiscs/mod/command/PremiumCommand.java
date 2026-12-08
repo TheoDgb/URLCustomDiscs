@@ -57,12 +57,12 @@ public final class PremiumCommand implements SubCommand {
         return Commands.literal(name())
                 .then(Commands.literal("link")
                         // greedyString: an e-mail contains "@", which a single word does not accept.
-                        .then(Commands.argument("email", StringArgumentType.greedyString()).executes(context -> {
+                        .then(Commands.argument("email", ModArguments.greedyString()).executes(context -> {
                             link(context.getSource(), StringArgumentType.getString(context, "email"));
                             return Command.SINGLE_SUCCESS;
                         })))
                 .then(Commands.literal("move")
-                        .then(Commands.argument("code", StringArgumentType.word()).executes(context -> {
+                        .then(Commands.argument("code", ModArguments.word()).executes(context -> {
                             move(context.getSource(), StringArgumentType.getString(context, "code"));
                             return Command.SINGLE_SUCCESS;
                         })))

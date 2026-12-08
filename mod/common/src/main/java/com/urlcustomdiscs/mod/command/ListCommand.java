@@ -44,7 +44,7 @@ public final class ListCommand implements SubCommand {
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal(name())
                 .executes(ctx -> list(ctx.getSource(), 1))
-                .then(Commands.argument("page", IntegerArgumentType.integer(1))
+                .then(Commands.argument("page", ModArguments.integer(1))
                         .executes(ctx -> list(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "page"))));
     }
 

@@ -69,8 +69,8 @@ public final class CommandContextSupport {
      * Suggests existing discs, already quoted when needed.
      */
     public RequiredArgumentBuilder<CommandSourceStack, String> discArgument(String argumentName) {
-        return Commands.argument(argumentName, StringArgumentType.string())
-                .suggests((context, builder) -> {
+        return Commands.argument(argumentName, ModArguments.string())
+                .suggests(ModSuggestions.of((source, builder) -> {
                     String typed = builder.getRemaining().replace("\"", "").toLowerCase(Locale.ROOT);
                     for (Disc disc : services.discs().all()) {
                         if (disc.displayName().toLowerCase(Locale.ROOT).startsWith(typed)) {
@@ -78,7 +78,7 @@ public final class CommandContextSupport {
                         }
                     }
                     return builder.buildFuture();
-                });
+                }));
     }
 
     /** "intro" stays intro; "No Surprises" becomes "\"No Surprises\"" so Brigadier reads it as one argument. */
