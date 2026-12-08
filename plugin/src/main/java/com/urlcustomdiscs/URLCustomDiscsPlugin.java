@@ -64,6 +64,7 @@ import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Chunk;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -95,6 +96,8 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
     private HostingMode mode;
     private DiscCreator discCreator;
     private ApiSync apiSync;
+    /** Geyser is here and started: checked once in onEnable, Geyser loads before this plugin. */
+    private boolean geyserReady;
     private PackDistributor packDistributor;
     private PackHttpServer packHttpServer;
     private ToolManager toolManager;
@@ -133,7 +136,7 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
             repository.load();
         } catch (IOException e) {
             getSLF4JLogger().error("Could not read {}. Fix or remove the file, then restart. Plugin disabled.",
-                    DiscStore.RELATIVE_PATH, e);
+                DiscStore.RELATIVE_PATH, e);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -156,7 +159,8 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
 
         // 4. Getting the pack to Java players, in both modes.
         this.packDistributor = new PackDistributor(configService, messages, getSLF4JLogger());
-        if (getServer().getPluginManager().getPlugin("Geyser-Spigot") != null) {
+        this.geyserReady = checkGeyser();
+        if (geyserReady) {
             // Even with bedrock.enabled: off, Bedrock players must not get the Java pack.
             packDistributor.useBedrockCheck(GeyserIntegration.bedrockPlayerCheck());
         }
@@ -180,18 +184,18 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
     private void setUpSelfHostedMode() {
         AudioLibrary library = new AudioLibrary(paths.library());
         this.packService = new PackService(new JavaPackBuilder(library), discService,
-                paths.javaPack().resolve("URLCustomDiscs.zip"), paths.temp(), getSLF4JLogger());
+            paths.javaPack().resolve("URLCustomDiscs.zip"), paths.temp(), getSLF4JLogger());
         discService.addListener(new PackReactions(packService, library));
         // Self-hosted tools: installed or updated in the background, creations wait for them.
         this.toolManager = new ToolManager(Platform.current(), paths.bin(), paths.temp(),
-                () -> configService.get().tools(), getSLF4JLogger());
+            () -> configService.get().tools(), getSLF4JLogger());
         taskService.runAsync(toolManager::prepare);
         AudioConverter converter = new AudioConverter(() -> new AudioConverter.Tools(
-                toolManager.command(Tool.FFMPEG, "ffmpeg").orElse("ffmpeg"),
-                toolManager.command(Tool.FFMPEG, "ffprobe").orElse("ffprobe")));
+            toolManager.command(Tool.FFMPEG, "ffmpeg").orElse("ffmpeg"),
+            toolManager.command(Tool.FFMPEG, "ffprobe").orElse("ffprobe")));
         AudioDownloader downloader = new AudioDownloader(toolManager, paths.temp());
         this.discCreator = new DiscCreationService(downloader, converter, library, discService, packService,
-                toolManager, taskService, paths.temp());
+            toolManager, taskService, paths.temp());
 
         // The hosting method is fixed until the next restart.
         PackHosting hosting = configService.get().resourcePack().hosting();
@@ -199,12 +203,12 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
             for (Player player : getServer().getOnlinePlayers()) {
                 if (player.hasPermission(Permissions.DELETE)) {
                     messages.send(player, key, Placeholder.unparsed("size", String.valueOf(sizeMb)),
-                            Placeholder.unparsed("limit", String.valueOf(limitMb)));
+                        Placeholder.unparsed("limit", String.valueOf(limitMb)));
                 }
             }
         }), getSLF4JLogger()));
         packService.addBuildListener(new PackPublisher(this::publisherSettings, hosting,
-                published -> taskService.runSync(() -> packDistributor.publish(published)), getSLF4JLogger()));
+            published -> taskService.runSync(() -> packDistributor.publish(published)), getSLF4JLogger()));
         if (hosting == PackHosting.HTTP_SERVER) {
             startHttpServer(paths.javaPack().resolve("URLCustomDiscs.zip"));
         }
@@ -217,20 +221,20 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
     private PackPublisher.Settings publisherSettings() {
         PluginConfig.ResourcePack settings = configService.get().resourcePack();
         return new PackPublisher.Settings(settings.exportPath(), settings.copyPath(), settings.copyPublicUrl(),
-                settings.phpUploadUrl(), settings.phpPublicUrl(), settings.phpToken());
+            settings.phpUploadUrl(), settings.phpPublicUrl(), settings.phpToken());
     }
 
     /** API mode: the API converts and builds both packs; this server only keeps the disc list. */
     private void setUpApiMode() {
         boolean bedrock = bedrockEnabled();
-        boolean geyserHere = getServer().getPluginManager().getPlugin("Geyser-Spigot") != null;
+        boolean geyserHere = geyserReady;
         ApiBedrockPack bedrockPack = null;
         if (bedrock) {
             ApiBedrockPack[] holder = new ApiBedrockPack[1];
             Consumer<BedrockPackBuilder.Result> onNewVersion = result -> { };
             if (geyserHere) {
                 GeyserIntegration geyser = new GeyserIntegration(this,
-                        () -> holder[0].latest(), () -> configService.get().bedrock().reloadPrompt(), messages, getSLF4JLogger());
+                    () -> holder[0].latest(), () -> configService.get().bedrock().reloadPrompt(), messages, getSLF4JLogger());
                 onNewVersion = result -> taskService.runSync(() -> geyser.offerReload(result.version(), false));
                 addGeyserNames(geyser);
                 geyser.register();
@@ -245,11 +249,38 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
 
         ApiClient client = new ApiClient(() -> configService.get().apiUrl(), getPluginMeta().getVersion());
         this.apiSync = new ApiSync(client, () -> configService.get().apiUrl(), discService, taskService.mainThread(),
-                paths.root().resolve("data").resolve("api.json"), paths.temp(), bedrock, bedrockPack,
-                packDistributor::publish, getSLF4JLogger());
+            paths.root().resolve("data").resolve("api.json"), paths.temp(), bedrock, bedrockPack,
+            packDistributor::publish, getSLF4JLogger());
         discService.addListener(new ApiPackReactions(apiSync));
         this.discCreator = new ApiDiscCreator(apiSync);
         apiSync.start();
+    }
+
+    /**
+     * Geyser is on this server, started, and its API can be loaded. A Geyser that failed to start
+     * (often: not updated yet for a new Minecraft version) must not take this plugin down with it.
+     */
+    private boolean checkGeyser() {
+        Plugin geyser = getServer().getPluginManager().getPlugin("Geyser-Spigot");
+        if (geyser == null) {
+            return false;
+        }
+        if (!geyser.isEnabled()) {
+            getSLF4JLogger().warn("Geyser is installed but did not start (maybe not updated yet for this Minecraft version). "
+                + "Bedrock support stays off until a restart with a working Geyser.");
+            return false;
+        }
+        try {
+            Class.forName("org.geysermc.geyser.api.GeyserApi", false, getClass().getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            getSLF4JLogger().warn("Geyser is installed but its API cannot be loaded: Bedrock support is off.", e);
+            return false;
+        }
+    }
+
+    private static boolean isEnabled(Plugin plugin) {
+        return plugin != null && plugin.isEnabled();
     }
 
     /** bedrock.enabled: on, off, or auto (Geyser or Floodgate on this server). */
@@ -258,7 +289,7 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         return switch (configService.get().bedrock().mode()) {
             case ON -> true;
             case OFF -> false;
-            case AUTO -> pluginManager.getPlugin("Geyser-Spigot") != null || pluginManager.getPlugin("floodgate") != null;
+            case AUTO -> geyserReady || isEnabled(pluginManager.getPlugin("floodgate"));
         };
     }
 
@@ -266,18 +297,18 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         if (!bedrockEnabled()) {
             return;
         }
-        boolean geyserHere = getServer().getPluginManager().getPlugin("Geyser-Spigot") != null;
+        boolean geyserHere = geyserReady;
         PluginConfig.Bedrock settings = configService.get().bedrock();
 
         if (geyserHere) {
             setUpGeyser(library);
         } else {
             packService.addBuildListener(new BedrockPackService(new BedrockPackBuilder(library), discService,
-                    () -> configService.get().bedrock().exportPath(), paths.bedrockPack(), paths.temp(), result -> { },
-                    getSLF4JLogger()));
+                () -> configService.get().bedrock().exportPath(), paths.bedrockPack(), paths.temp(), result -> { },
+                getSLF4JLogger()));
             if (settings.exportPath().isEmpty()) {
                 getSLF4JLogger().warn("Geyser is not on this server: the Bedrock pack is built in {} but nobody uses it. "
-                        + "Set bedrock.export-path to copy it to your Geyser.", paths.bedrockPack());
+                    + "Set bedrock.export-path to copy it to your Geyser.", paths.bedrockPack());
             }
         }
     }
@@ -286,11 +317,11 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
     private void setUpGeyser(AudioLibrary library) {
         BedrockPackService[] service = new BedrockPackService[1];
         GeyserIntegration geyser = new GeyserIntegration(this,
-                () -> service[0] == null ? Optional.empty() : service[0].latest(),
-                () -> configService.get().bedrock().reloadPrompt(), messages, getSLF4JLogger());
+            () -> service[0] == null ? Optional.empty() : service[0].latest(),
+            () -> configService.get().bedrock().reloadPrompt(), messages, getSLF4JLogger());
         service[0] = new BedrockPackService(new BedrockPackBuilder(library), discService,
-                () -> configService.get().bedrock().exportPath(), paths.bedrockPack(), paths.temp(),
-                result -> taskService.runSync(() -> geyser.offerReload(result.version(), false)), getSLF4JLogger());
+            () -> configService.get().bedrock().exportPath(), paths.bedrockPack(), paths.temp(),
+            result -> taskService.runSync(() -> geyser.offerReload(result.version(), false)), getSLF4JLogger());
         packService.addBuildListener(service[0]);
         addGeyserNames(geyser);
         geyser.register();
@@ -308,7 +339,7 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
     /** Normally done at bootstrap; a Geyser installed during this run only gets it now (restart needed). */
     private void installGeyserMappingIfMissing() {
         Path mapping = getDataFolder().toPath().toAbsolutePath().getParent()
-                .resolve("Geyser-Spigot").resolve("custom_mappings").resolve(GeyserMapping.FILE_NAME);
+            .resolve("Geyser-Spigot").resolve("custom_mappings").resolve(GeyserMapping.FILE_NAME);
         try {
             if (GeyserMapping.writeTo(mapping)) {
                 getSLF4JLogger().warn("Installed the disc item mapping for Geyser. Restart the server once so Geyser loads it.");
@@ -327,7 +358,7 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         } catch (IOException | RuntimeException e) {
             packHttpServer = null;
             getSLF4JLogger().error("Could not start the resource pack HTTP server on port {}: {}. "
-                    + "Is the port already used? Change resource-pack.http-server.port.", port, e.getMessage());
+                + "Is the port already used? Change resource-pack.http-server.port.", port, e.getMessage());
         }
     }
 
@@ -365,17 +396,17 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         var logger = getSLF4JLogger();
         var support = new CommandSupport(messages, discService);
         List<SubCommand> commands = new ArrayList<>(List.of(
-                new CreateCommand(messages, configService, discService, discCreator, discItems, discPermissions,
-                        support, taskService, paths.importDir(), logger),
-                new GiveCommand(messages, discService, discItems, support),
-                new ListCommand(messages, discService),
-                new InfoCommand(messages, discService, discItems, support),
-                new RenameCommand(messages, discService, discPermissions, support, logger),
-                new DeleteCommand(messages, discService, discPermissions, support, logger),
-                new DebugCommand(messages, discService, discItems, playbacks, discPermissions, support,
-                        () -> bedrockReloadDebug.getAsInt(), logger),
-                new VersionCommand(messages, getPluginMeta().getVersion()),
-                new ReloadCommand(messages, this::reload, logger)
+            new CreateCommand(messages, configService, discService, discCreator, discItems, discPermissions,
+                support, taskService, paths.importDir(), logger),
+            new GiveCommand(messages, discService, discItems, support),
+            new ListCommand(messages, discService),
+            new InfoCommand(messages, discService, discItems, support),
+            new RenameCommand(messages, discService, discPermissions, support, logger),
+            new DeleteCommand(messages, discService, discPermissions, support, logger),
+            new DebugCommand(messages, discService, discItems, playbacks, discPermissions, support,
+                () -> bedrockReloadDebug.getAsInt(), logger),
+            new VersionCommand(messages, getPluginMeta().getVersion()),
+            new ReloadCommand(messages, this::reload, logger)
         ));
         // The tools only exist in self-hosted mode: the API does the conversion otherwise.
         if (mode == HostingMode.SELF_HOSTED) {
@@ -386,6 +417,6 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
         var rootCommand = new CustomDiscCommand(messages, commands);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register(rootCommand.build(), "Manage custom music discs."));
+            event.registrar().register(rootCommand.build(), "Manage custom music discs."));
     }
 }

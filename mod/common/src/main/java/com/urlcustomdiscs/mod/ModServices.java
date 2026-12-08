@@ -229,7 +229,7 @@ public final class ModServices {
             return;
         }
         ClientAudioStore store = new ClientAudioStore(folder.resolve("client-audio"),
-                folder.resolve("data").resolve("client-audio.json"), logger);
+            folder.resolve("data").resolve("client-audio.json"), logger);
         try {
             cleanTemp();
             store.load();
@@ -240,14 +240,14 @@ public final class ModServices {
         for (Disc disc : discs.all()) {
             if (store.get(disc.id()).isEmpty()) {
                 logger.warn("Client mode: disc {} has no audio file (created in another mode?): recreate it.",
-                        disc.displayName());
+                    disc.displayName());
             }
         }
         store.deleteUnused();
         this.clientAudio = store;
         this.clientMode = new ClientModeServer(discs, store, platform.network(), this::config, messages, logger);
         this.creator = new ClientModeCreator(new AudioDownloader(null, tempFolder()), store, discs, tasks,
-                () -> config().clientMaxFileSizeMb(), this::broadcastCatalog);
+            () -> config().clientMaxFileSizeMb(), this::broadcastCatalog);
     }
 
     /** Connects to the API (registering the first time) and publishes the pack. */
@@ -258,8 +258,8 @@ public final class ModServices {
         }
         ApiClient client = new ApiClient(() -> config().apiUrl(), version);
         ApiSync sync = new ApiSync(client, () -> config().apiUrl(), discs, mainThread(),
-                folder.resolve("data").resolve("api.json"), tempFolder(), bedrock, bedrock ? bedrockPack : null,
-                packs::publish, logger);
+            folder.resolve("data").resolve("api.json"), tempFolder(), bedrock, bedrock ? bedrockPack : null,
+            packs::publish, logger);
         this.api = sync;
         this.creator = new ApiDiscCreator(sync);
         sync.start();
@@ -281,7 +281,7 @@ public final class ModServices {
         }
         setUpGeyser(() -> bedrockPack == null ? null : bedrockPack.latest());
         this.bedrockPack = new ModApiBedrockPack(this::config, folder.resolve("pack").resolve("bedrock"),
-                this::offerBedrockReload, logger);
+            this::offerBedrockReload, logger);
     }
 
     /**
@@ -291,11 +291,18 @@ public final class ModServices {
     private void setUpGeyser(java.util.function.Supplier<ModApiBedrockPack.Latest> latest) {
         if (platform.geyserLoaded()) {
             ModGeyser created = new ModGeyser(latest, () -> config().bedrockReloadPrompt(), messages, logger);
+            try {
+                created.register();
+            } catch (RuntimeException | LinkageError e) {
+                // Geyser is installed but did not start (often: not updated yet for this Minecraft version).
+                logger.warn("Geyser is installed but did not start (maybe not updated yet for this Minecraft version). "
+                    + "Bedrock support stays off until a restart with a working Geyser.", e);
+                return;
+            }
             // Disc names in Bedrock's Now Playing (Geyser shows "Custom disc" otherwise).
             GeyserTranslations names = new GeyserTranslations(discs::all, logger);
             created.setOnSession(names::refresh);
             discs.addListener(names.listener());
-            created.register();
             this.geyser = created;
             packs.useBedrockCheck(ModGeyser::isBedrockPlayer);
         } else if (config().bedrockExportPath().isEmpty()) {
@@ -346,11 +353,11 @@ public final class ModServices {
         discs.addListener(new PackReactions(packService, audio));
         // Installed or updated in the background; creations wait for them.
         ToolManager tools = new ToolManager(com.urlcustomdiscs.tool.Platform.current(), bin, tempFolder(),
-                () -> config().tools(), logger);
+            () -> config().tools(), logger);
         tasks.runAsync(tools::prepare);
         AudioConverter converter = new AudioConverter(() -> new AudioConverter.Tools(
-                tools.command(Tool.FFMPEG, "ffmpeg").orElse("ffmpeg"),
-                tools.command(Tool.FFMPEG, "ffprobe").orElse("ffprobe")));
+            tools.command(Tool.FFMPEG, "ffmpeg").orElse("ffmpeg"),
+            tools.command(Tool.FFMPEG, "ffprobe").orElse("ffprobe")));
         AudioDownloader downloader = new AudioDownloader(tools, tempFolder());
         this.creator = new DiscCreationService(downloader, converter, audio, discs, packService, tools, tasks, tempFolder());
 
@@ -361,16 +368,16 @@ public final class ModServices {
         }
         packService.addBuildListener(new PackSizeWarning(this::warnAdmins, logger));
         packService.addBuildListener(new PackPublisher(() -> config().publisher(), hosting,
-                published -> mainThread().execute(() -> packs.publish(published)), logger));
+            published -> mainThread().execute(() -> packs.publish(published)), logger));
 
         if (bedrockEnabled()) {
             // Built right after each Java pack, on the same thread.
             BedrockPackService[] bedrock = new BedrockPackService[1];
             setUpGeyser(() -> bedrock[0] == null ? null : bedrock[0].latest()
-                    .map(result -> new ModApiBedrockPack.Latest(result.file(), result.version())).orElse(null));
+                .map(result -> new ModApiBedrockPack.Latest(result.file(), result.version())).orElse(null));
             bedrock[0] = new BedrockPackService(new BedrockPackBuilder(audio), discs, () -> config().bedrockExportPath(),
-                    folder.resolve("pack").resolve("bedrock"), tempFolder(),
-                    result -> offerBedrockReload(result.version()), logger);
+                folder.resolve("pack").resolve("bedrock"), tempFolder(),
+                result -> offerBedrockReload(result.version()), logger);
             packService.addBuildListener(bedrock[0]);
         }
         return new SelfHosted(packService, tools, hosting, javaPack);
@@ -387,7 +394,7 @@ public final class ModServices {
             logger.info("Serving the resource pack on port {}.", port);
         } catch (IOException | RuntimeException | LinkageError e) {
             logger.error("Could not start the resource pack HTTP server on port {}: {}. "
-                    + "Is the port already used? Change resource-pack.http-server.port.", port, e.toString());
+                + "Is the port already used? Change resource-pack.http-server.port.", port, e.toString());
         }
     }
 
@@ -401,7 +408,7 @@ public final class ModServices {
             for (ServerPlayer player : current.getPlayerList().getPlayers()) {
                 if (permissions.has(player.createCommandSourceStack(), ModPermissions.Action.DELETE)) {
                     messages.send(player, key, Placeholder.unparsed("size", String.valueOf(sizeMb)),
-                            Placeholder.unparsed("limit", String.valueOf(limitMb)));
+                        Placeholder.unparsed("limit", String.valueOf(limitMb)));
                 }
             }
         });
