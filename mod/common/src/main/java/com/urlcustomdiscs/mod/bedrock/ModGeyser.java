@@ -50,7 +50,12 @@ public final class ModGeyser implements EventRegistrar {
 
     /** Geyser's own "is this a Bedrock player?", which also works without Floodgate. */
     public static boolean isBedrockPlayer(UUID uuid) {
-        return GeyserApi.api().isBedrockPlayer(uuid);
+        try {
+            return GeyserApi.api().isBedrockPlayer(uuid);
+        } catch (RuntimeException e) {
+            // Geyser stopped or failed: treat the player as a Java player rather than break their join.
+            return false;
+        }
     }
 
     /** Run as each Bedrock player connects, before the packs (Geyser's texts are loaded by then). */
@@ -108,7 +113,7 @@ public final class ModGeyser implements EventRegistrar {
             }
         }
         logger.info("Bedrock reload: pack version {}, {} Bedrock connection(s), form sent to {}.",
-                newVersion, connections.size(), sent);
+            newVersion, connections.size(), sent);
         return sent;
     }
 

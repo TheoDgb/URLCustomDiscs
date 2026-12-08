@@ -45,7 +45,7 @@ public final class RenameCommand implements SubCommand {
     public LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal(name())
                 .then(support.discArgument("disc")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(Commands.argument("name", ModArguments.greedyString())
                                 .executes(ctx -> rename(ctx.getSource(),
                                         StringArgumentType.getString(ctx, "disc"),
                                         StringArgumentType.getString(ctx, "name")))));
