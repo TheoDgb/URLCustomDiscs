@@ -5,8 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 
-import java.util.Optional;
-
 /**
  * A component as legacy formatting codes, for Bedrock forms (Geyser's Cumulus takes legacy text). Colors outside the 16 named
  * ones take the nearest of them: Bedrock has no other text colors. Click and hover actions are dropped.
@@ -14,25 +12,40 @@ import java.util.Optional;
 public final class LegacyText {
 
     private static final ChatFormatting[] COLORS = {
-            ChatFormatting.BLACK, ChatFormatting.DARK_BLUE, ChatFormatting.DARK_GREEN, ChatFormatting.DARK_AQUA,
-            ChatFormatting.DARK_RED, ChatFormatting.DARK_PURPLE, ChatFormatting.GOLD, ChatFormatting.GRAY,
-            ChatFormatting.DARK_GRAY, ChatFormatting.BLUE, ChatFormatting.GREEN, ChatFormatting.AQUA,
-            ChatFormatting.RED, ChatFormatting.LIGHT_PURPLE, ChatFormatting.YELLOW, ChatFormatting.WHITE};
+        ChatFormatting.BLACK, ChatFormatting.DARK_BLUE, ChatFormatting.DARK_GREEN, ChatFormatting.DARK_AQUA,
+        ChatFormatting.DARK_RED, ChatFormatting.DARK_PURPLE, ChatFormatting.GOLD, ChatFormatting.GRAY,
+        ChatFormatting.DARK_GRAY, ChatFormatting.BLUE, ChatFormatting.GREEN, ChatFormatting.AQUA,
+        ChatFormatting.RED, ChatFormatting.LIGHT_PURPLE, ChatFormatting.YELLOW, ChatFormatting.WHITE};
 
     private LegacyText() {
     }
 
     public static String serialize(Component component) {
+        // Character by character, grouped by style. Works on every 26.x version
+        // (Component.visit changed its parameters in 26.4).
         StringBuilder out = new StringBuilder();
-        component.visit((style, text) -> {
-            if (!text.isEmpty()) {
-                out.append(ChatFormatting.RESET);
-                appendStyle(out, style);
-                out.append(text);
+        StringBuilder run = new StringBuilder();
+        Style[] runStyle = {null};
+        component.getVisualOrderText().accept((index, style, codePoint) -> {
+            if (!style.equals(runStyle[0])) {
+                flush(out, run, runStyle[0]);
+                runStyle[0] = style;
             }
-            return Optional.empty();
-        }, Style.EMPTY);
+            run.appendCodePoint(codePoint);
+            return true;
+        });
+        flush(out, run, runStyle[0]);
         return out.toString();
+    }
+
+    private static void flush(StringBuilder out, StringBuilder run, Style style) {
+        if (run.isEmpty()) {
+            return;
+        }
+        out.append(ChatFormatting.RESET);
+        appendStyle(out, style);
+        out.append(run);
+        run.setLength(0);
     }
 
     private static void appendStyle(StringBuilder out, Style style) {

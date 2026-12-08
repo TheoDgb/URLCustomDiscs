@@ -104,7 +104,7 @@ public final class ClientDiscs {
     public static void onCatalog(DiscCatalogPayload catalog) {
         if (catalog.protocol() != DiscCatalogPayload.PROTOCOL) {
             UrlCustomDiscsMod.LOGGER.warn("This server runs another version of URLCustomDiscs (protocol {}, yours {}): "
-                    + "update the mod on both sides.", catalog.protocol(), DiscCatalogPayload.PROTOCOL);
+                + "update the mod on both sides.", catalog.protocol(), DiscCatalogPayload.PROTOCOL);
         }
         Map<Integer, Slot> next = new HashMap<>();
         List<byte[]> missing = new ArrayList<>();
@@ -113,7 +113,7 @@ public final class ClientDiscs {
         for (DiscCatalogPayload.Entry entry : catalog.entries()) {
             var format = AudioFiles.Format.fromExtension(entry.format());
             if (format.isEmpty() || entry.slot() < 0 || entry.slot() >= SlotKeys.SLOT_COUNT
-                    || entry.size() <= 0 || entry.size() > MAX_FILE_BYTES) {
+                || entry.size() <= 0 || entry.size() > MAX_FILE_BYTES) {
                 continue;
             }
             String hash = HexFormat.of().formatHex(entry.hash());
@@ -131,7 +131,7 @@ public final class ClientDiscs {
         if (!missing.isEmpty()) {
             toServer.accept(new AudioRequestPayload(missing));
             overlay(MessageKey.CLIENT_DOWNLOADING, Placeholder.unparsed("count", String.valueOf(missing.size())),
-                    Placeholder.unparsed("size", String.valueOf(Math.max(1, Math.round(missingBytes / 1048576.0)))));
+                Placeholder.unparsed("size", String.valueOf(Math.max(1, Math.round(missingBytes / 1048576.0)))));
         }
     }
 
@@ -139,7 +139,7 @@ public final class ClientDiscs {
         String hash = HexFormat.of().formatHex(chunk.hash());
         Download download = downloads.get(hash);
         if (download == null || chunk.offset() != download.received || chunk.totalSize() != download.size
-                || chunk.offset() + chunk.data().length > download.size) {
+            || chunk.offset() + chunk.data().length > download.size) {
             return; // not asked for, or out of order: ignored (asked again with the next catalog)
         }
         download.received += chunk.data().length;
@@ -177,7 +177,7 @@ public final class ClientDiscs {
                 if (!hash.equals(sha256(part))) {
                     Files.deleteIfExists(part);
                     UrlCustomDiscsMod.LOGGER.warn("A disc file from the server was damaged on the way: it will be "
-                            + "downloaded again next time.");
+                        + "downloaded again next time.");
                     return;
                 }
                 move(part, cached(hash));
@@ -199,8 +199,8 @@ public final class ClientDiscs {
         }
         try (Stream<Path> files = Files.list(cacheDir)) {
             List<Path> all = files.filter(Files::isRegularFile)
-                    .sorted(Comparator.comparing(ClientDiscs::lastModified).reversed())
-                    .toList();
+                .sorted(Comparator.comparing(ClientDiscs::lastModified).reversed())
+                .toList();
             long total = 0;
             for (Path file : all) {
                 total += Files.size(file);
@@ -250,12 +250,33 @@ public final class ClientDiscs {
             return null;
         }
         return soundEvents.computeIfAbsent(slot, number -> {
-            WeighedSoundEvents event = new WeighedSoundEvents(id, null);
+            WeighedSoundEvents event = newSoundEvents(id);
             // Streamed like the vanilla discs, heard up to 16 blocks times the jukebox's volume (64 blocks).
             event.addSound(new Sound(Identifier.fromNamespaceAndPath(SlotKeys.NAMESPACE, SOUND_PREFIX + number),
-                    ConstantFloat.of(1f), ConstantFloat.of(1f), 1, Sound.Type.FILE, true, false, 16));
+                ConstantFloat.of(1f), ConstantFloat.of(1f), 1, Sound.Type.FILE, true, false, 16));
             return event;
         });
+    }
+
+    /**
+     * A sound event with no subtitle. Its constructor changed in 26.4 ((Identifier, String) before,
+     * (Component) since): found by reflection so the same code runs on every 26.x version.
+     */
+    private static WeighedSoundEvents newSoundEvents(Identifier id) {
+        try {
+            for (java.lang.reflect.Constructor<?> constructor : WeighedSoundEvents.class.getConstructors()) {
+                Class<?>[] types = constructor.getParameterTypes();
+                if (types.length == 1) {
+                    return (WeighedSoundEvents) constructor.newInstance(new Object[]{null});
+                }
+                if (types.length == 2 && types[0] == Identifier.class) {
+                    return (WeighedSoundEvents) constructor.newInstance(id, null);
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not create the sound event " + id, e);
+        }
+        throw new IllegalStateException("No known WeighedSoundEvents constructor in this Minecraft version");
     }
 
     /** Whether this stream path is one of our slot sounds (urlcustomdiscs:sounds/client/slot_N.ogg). */
@@ -274,8 +295,8 @@ public final class ClientDiscs {
         Path file = cached(slot.hash());
         if (!Files.isRegularFile(file)) {
             Minecraft.getInstance().execute(() -> overlay(MessageKey.CLIENT_DOWNLOADING,
-                    Placeholder.unparsed("count", String.valueOf(Math.max(1, downloads.size()))),
-                    Placeholder.unparsed("size", String.valueOf(Math.max(1, Math.round(slot.size() / 1048576.0))))));
+                Placeholder.unparsed("count", String.valueOf(Math.max(1, downloads.size()))),
+                Placeholder.unparsed("size", String.valueOf(Math.max(1, Math.round(slot.size() / 1048576.0))))));
             return DiscAudioStream.silence();
         }
         try {

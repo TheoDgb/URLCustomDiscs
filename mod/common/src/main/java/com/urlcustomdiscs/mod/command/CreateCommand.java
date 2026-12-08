@@ -78,9 +78,9 @@ public final class CreateCommand implements SubCommand {
         var root = Commands.literal(name());
         for (AudioMode mode : AudioMode.values()) {
             root.then(Commands.literal(mode.id())
-                    .then(Commands.argument("name", StringArgumentType.string())
-                            .then(Commands.argument("source", StringArgumentType.greedyString())
-                                    .suggests((context, builder) -> suggestImportFiles(context.getSource(), builder))
+                    .then(Commands.argument("name", ModArguments.string())
+                            .then(Commands.argument("source", ModArguments.greedyString())
+                                    .suggests(ModSuggestions.of(this::suggestImportFiles))
                                     .executes(ctx -> create(ctx.getSource(), mode,
                                             StringArgumentType.getString(ctx, "name"),
                                             StringArgumentType.getString(ctx, "source"))))));
@@ -275,7 +275,7 @@ public final class CreateCommand implements SubCommand {
     }
 
     private CompletableFuture<Suggestions> suggestImportFiles(CommandSourceStack source, SuggestionsBuilder builder) {
-        if (!support.services().permissions().has(source, ModPermissions.Action.CREATE_FILE)) {
+        if (source == null || !support.services().permissions().has(source, ModPermissions.Action.CREATE_FILE)) {
             return builder.buildFuture();
         }
         String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
