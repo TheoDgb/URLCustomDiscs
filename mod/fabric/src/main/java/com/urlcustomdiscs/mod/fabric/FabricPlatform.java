@@ -4,6 +4,7 @@ import com.urlcustomdiscs.mod.UrlCustomDiscsMod;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
 import com.urlcustomdiscs.mod.platform.Platform;
 import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.urlcustomdiscs.mod.network.DiscCatalogPayload;
 import com.urlcustomdiscs.mod.network.ModNetwork;
 import net.fabricmc.api.EnvType;
@@ -11,9 +12,11 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 
 import java.nio.file.Path;
+import java.util.function.Predicate;
 
 public final class FabricPlatform implements Platform {
 
@@ -30,8 +33,8 @@ public final class FabricPlatform implements Platform {
     @Override
     public String modVersion() {
         return FabricLoader.getInstance().getModContainer(UrlCustomDiscsMod.MOD_ID)
-                .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
-                .orElse("unknown");
+            .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
+            .orElse("unknown");
     }
 
     @Override
@@ -45,8 +48,24 @@ public final class FabricPlatform implements Platform {
      */
     @Override
     public ModPermissions.PermissionHook permissionHook() {
-        return (source, action) -> ((PermissionContextOwner) (Object) source).checkPermission(
-                Identifier.fromNamespaceAndPath(ModPermissions.Action.NAMESPACE, action.path()), action.defaultLevel());
+        return new ModPermissions.PermissionHook() {
+            @Override
+            public boolean has(CommandSourceStack source, ModPermissions.Action action) {
+                return ((PermissionContextOwner) (Object) source).checkPermission(node(action), action.defaultLevel());
+            }
+
+            /** Fabric's own predicate: the only kind Minecraft 26.4 accepts on a command besides its own. */
+            @Override
+            @SuppressWarnings("unchecked")
+            public Predicate<CommandSourceStack> commandRequirement(ModPermissions.Action action) {
+                Predicate<?> requirement = PermissionPredicates.<PermissionContextOwner>require(node(action), action.defaultLevel());
+                return (Predicate<CommandSourceStack>) requirement;
+            }
+        };
+    }
+
+    private static Identifier node(ModPermissions.Action action) {
+        return Identifier.fromNamespaceAndPath(ModPermissions.Action.NAMESPACE, action.path());
     }
 
     @Override

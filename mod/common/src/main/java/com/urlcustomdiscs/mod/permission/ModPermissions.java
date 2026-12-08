@@ -3,11 +3,12 @@ package com.urlcustomdiscs.mod.permission;
 import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.mod.config.ModConfig;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.PermissionSet;
 
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -60,13 +61,9 @@ public final class ModPermissions {
 
         /** The default, with Minecraft's own operator levels. */
         public boolean hasByDefault(PermissionSet permissions) {
-            return switch (defaultLevel) {
-                case ALL -> Commands.LEVEL_ALL.check(permissions);
-                case MODERATORS -> Commands.LEVEL_MODERATORS.check(permissions);
-                case GAMEMASTERS -> Commands.LEVEL_GAMEMASTERS.check(permissions);
-                case ADMINS -> Commands.LEVEL_ADMINS.check(permissions);
-                case OWNERS -> Commands.LEVEL_OWNERS.check(permissions);
-            };
+            // Same check as Minecraft's own command levels (Commands.LEVEL_*, removed in 26.4).
+            return defaultLevel == PermissionLevel.ALL
+                || permissions.hasPermission(new Permission.HasCommandLevel(defaultLevel));
         }
     }
 
@@ -77,6 +74,14 @@ public final class ModPermissions {
         PermissionHook OPERATOR_LEVELS = (source, action) -> action.hasByDefault(source.permissions());
 
         boolean has(CommandSourceStack source, Action action);
+
+        /**
+         * What a command node requires, or null to use {@link #has}. Since Minecraft 26.4, command nodes only
+         * accept Minecraft's or the loader's own permission predicates, not any lambda.
+         */
+        default Predicate<CommandSourceStack> commandRequirement(Action action) {
+            return null;
+        }
     }
 
     private final Supplier<ModConfig> config;
@@ -94,6 +99,12 @@ public final class ModPermissions {
             // The permission API is not ready (or a permission mod failed): Minecraft's levels still apply.
             return action.hasByDefault(source.permissions());
         }
+    }
+
+    /** For Brigadier's requires(): the loader's own predicate when it has one, a plain check otherwise. */
+    public Predicate<CommandSourceStack> commandRequirement(Action action) {
+        Predicate<CommandSourceStack> requirement = hook.commandRequirement(action);
+        return requirement != null ? requirement : source -> has(source, action);
     }
 
     /** Recreating an existing name: needs a create right AND the right to delete, as in the plugin. */

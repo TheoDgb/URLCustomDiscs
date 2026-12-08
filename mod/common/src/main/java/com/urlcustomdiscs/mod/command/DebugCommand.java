@@ -49,8 +49,8 @@ public final class DebugCommand implements SubCommand {
         var create = Commands.literal("create");
         for (AudioMode mode : AudioMode.values()) {
             create.then(Commands.literal(mode.id())
-                    .then(Commands.argument("seconds", DoubleArgumentType.doubleArg(0))
-                            .then(Commands.argument("name", StringArgumentType.greedyString())
+                    .then(Commands.argument("seconds", ModArguments.doubleArg(0))
+                            .then(Commands.argument("name", ModArguments.greedyString())
                                     .executes(ctx -> create(ctx.getSource(), mode,
                                             DoubleArgumentType.getDouble(ctx, "seconds"),
                                             StringArgumentType.getString(ctx, "name"))))));

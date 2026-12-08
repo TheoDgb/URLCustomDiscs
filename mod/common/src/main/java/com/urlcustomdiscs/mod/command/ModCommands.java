@@ -45,13 +45,13 @@ public final class ModCommands {
 
         var permissions = services.permissions();
         var root = Commands.literal(NAME)
-                .requires(source -> permissions.has(source, ModPermissions.Action.USE))
+                .requires(permissions.commandRequirement(ModPermissions.Action.USE))
                 .executes(context -> sendHelp(context.getSource(), services, subCommands))
                 .then(Commands.literal("help")
                         .executes(context -> sendHelp(context.getSource(), services, subCommands)));
         for (SubCommand subCommand : subCommands) {
             root.then(subCommand.build()
-                    .requires(source -> permissions.has(source, subCommand.permission())));
+                    .requires(permissions.commandRequirement(subCommand.permission())));
         }
         dispatcher.register(root);
     }
