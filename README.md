@@ -6,11 +6,12 @@
 <p align="center">
   <a href="https://modrinth.com/plugin/url-custom-discs"><img src="https://img.shields.io/modrinth/dt/9dkRl54Z?style=for-the-badge&logo=modrinth&color=%2300AF5C" alt="Modrinth downloads"></a>
   <a href="https://github.com/TheoDgb/URLCustomDiscs/releases"><img src="https://img.shields.io/github/downloads/TheoDgb/URLCustomDiscs/total?label=Downloads&style=for-the-badge&logo=github&color=blue" alt="GitHub downloads"></a>
+  <a href="https://ucd-docs.theodgb.dev/"><img src="https://img.shields.io/badge/Docs-Read-3d9be0?style=for-the-badge&logo=gitbook&logoColor=white" alt="Documentation"></a>
   <a href="https://discord.com/invite/tdWztKWzcm"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <p align="center"><b>Your own music discs, in game, from a simple link.</b><br>
-Paper 26.1+ · Fabric & NeoForge 26.1.2 to 26.3 · Java and Bedrock players · Nothing to host</p>
+Paper 26.1+ · Fabric & NeoForge 26.1.2 to 26.4 · Java and Bedrock players · Nothing to host
 
 ---
 
@@ -183,7 +184,7 @@ The URLCustomDiscs API is **free**. I host it myself, so it has a few limits to 
 
 - **If you stop:** your discs stay. You can still play, rename and delete them, but not add more than the free limit.
 - **New server:** type `/customdisc premium` on the new server to see its code, then `/customdisc premium move <code>` on the old one.
-- One membership covers **one server**. Premium does not allow commercial use (see [License](#license)).
+- One membership covers **one server**.
 
 </details>
 
@@ -346,10 +347,12 @@ The mod also includes [JavaMP3](https://github.com/delthas/JavaMP3) ([MIT](https
 <a id="license"></a>
 ## License
 
-URLCustomDiscs is made by [TheoDgb](https://github.com/TheoDgb). It is **free for non-commercial servers** ([PolyForm Noncommercial 1.0.0](LICENSE.md)).
-- **Your server sells anything to players** (ranks, perks, items, cosmetics, paid access…)?<br>That is commercial use: ask me first on [Discord](https://discord.com/invite/tdWztKWzcm).
-- **Your server only accepts donations, with nothing given in return?** That's fine, no need to ask.
-- Premium does not include permission for commercial use.
+URLCustomDiscs is made by [TheoDgb](https://github.com/TheoDgb). It is licensed under [PolyForm Shield 1.0.0](LICENSE.md): **free for every server, commercial ones included**.
+- ✅ Use it on any server, even one that sells ranks, perks or paid access. No need to ask.
+- ✅ Change it for your own servers, or fork it to contribute back.
+- ❌ Don't publish or sell a modified version, fork or port of it, even for free, and don't run a public API built from this code for other servers.
+
+Another use in mind? Ask me on [Discord](https://discord.com/invite/tdWztKWzcm).
 
 ## Disclaimer
 
