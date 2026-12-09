@@ -6,11 +6,12 @@
 <p align="center">
   <a href="https://modrinth.com/plugin/url-custom-discs"><img src="https://img.shields.io/modrinth/dt/9dkRl54Z?style=for-the-badge&logo=modrinth&color=%2300AF5C" alt="Modrinth downloads"></a>
   <a href="https://github.com/TheoDgb/URLCustomDiscs/releases"><img src="https://img.shields.io/github/downloads/TheoDgb/URLCustomDiscs/total?label=Downloads&style=for-the-badge&logo=github&color=blue" alt="GitHub downloads"></a>
+  <a href="https://theodgb.github.io/URLCustomDiscs/"><img src="https://img.shields.io/badge/Docs-Read-3d9be0?style=for-the-badge&logo=gitbook&logoColor=white" alt="Documentation"></a>
   <a href="https://discord.com/invite/tdWztKWzcm"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <p align="center"><b>Your own music discs, in game, from a simple link.</b><br>
-Paper 26.1+ · Fabric & NeoForge 26.1.2 to 26.4 · Java and Bedrock players · Nothing to host</p>
+Paper 26.1+ · Fabric & NeoForge 26.1.2 to 26.4 · Java and Bedrock players · Nothing to host
 
 ---
 

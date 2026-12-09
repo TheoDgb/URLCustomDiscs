@@ -2,7 +2,10 @@ name: Build
 
 on:
   push:
+    # The documentation has its own workflow (docs.yml).
+    paths-ignore: ['docs/**', '.github/workflows/docs.yml']
   pull_request:
+    paths-ignore: ['docs/**', '.github/workflows/docs.yml']
 
 jobs:
   build:

@@ -1,0 +1,81 @@
+/* Colors of the URLCustomDiscs icon: the blue "<URL>" title and the rainbow disc. */
+:root {
+  --vp-c-brand-1: #2f86c9;
+  --vp-c-brand-2: #3d9be0;
+  --vp-c-brand-3: #2f86c9;
+  --vp-c-brand-soft: rgba(61, 155, 224, 0.14);
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #ff2d95 10%, #b14dff 45%, #2fc6ff 90%);
+  --vp-home-hero-image-background-image: linear-gradient(135deg, #ff2d9566 0%, #2fc6ff66 100%);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+.dark {
+  --vp-c-brand-1: #6cb8f0;
+  --vp-c-brand-2: #4aa8ea;
+  --vp-c-brand-3: #3d9be0;
+  --vp-c-brand-soft: rgba(108, 184, 240, 0.16);
+
+  /* A softer dark mode: lighter backgrounds and slightly dimmer text than VitePress's default. */
+
+  --vp-c-bg: #1d1a21;
+  --vp-c-bg-alt: #18151b;
+  --vp-c-bg-elv: #252229;
+  --vp-c-bg-soft: #252229;
+  --vp-c-text-1: #e1dfe6;
+  --vp-c-text-2: #aeabb6;
+  --vp-c-text-3: #7d7a86;
+  --vp-code-block-bg: #18151b;
+
+  /*
+  --vp-c-bg: #1e1e1e;
+  --vp-c-bg-alt: #181818;
+  --vp-c-bg-elv: #252525;
+  --vp-c-bg-soft: #252525;
+  --vp-c-text-1: #e2e2e2;
+  --vp-c-text-2: #aeaeae;
+  --vp-c-text-3: #808080;
+  --vp-code-block-bg: #181818;
+  */
+}
+
+/* The pixel-art logo and pictures stay sharp when scaled. */
+.VPImage.logo,
+.VPHero .image-src,
+.VPFeature .VPImage,
+img.pixel {
+  image-rendering: pixelated;
+}
+
+.VPHero .image-src {
+  max-width: 260px;
+  max-height: 260px;
+  border-radius: 18px;
+}
+
+.vp-doc img {
+  border-radius: 8px;
+}
+
+/* Two pictures side by side on wide screens. */
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.pictures figure {
+  margin: 0;
+}
+.pictures figcaption {
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+  margin-top: 6px;
+}
+
+/* Home page: no square behind the feature icons. */
+.VPFeature .icon {
+    background-color: transparent;
+    font-size: 40px;
+}
