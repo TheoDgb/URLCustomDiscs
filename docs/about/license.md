@@ -2,11 +2,22 @@
 
 ## License
 
-URLCustomDiscs is made by [TheoDgb](https://github.com/TheoDgb). It is **free for non-commercial servers** ([PolyForm Noncommercial 1.0.0](https://github.com/TheoDgb/URLCustomDiscs/blob/main/LICENSE.md)).
+URLCustomDiscs is made by [TheoDgb](https://github.com/TheoDgb). It is licensed under [PolyForm Shield 1.0.0](https://github.com/TheoDgb/URLCustomDiscs/blob/main/LICENSE.md): **free for every server, commercial ones included**.
 
-- **Your server sells anything to players** (ranks, perks, items, cosmetics, paid access…)? That is commercial use: ask me first on [Discord](https://discord.com/invite/tdWztKWzcm).
-- **Your server only accepts donations, with nothing given in return?** That's fine, no need to ask.
-- Premium does not include permission for commercial use.
+| What you want to do | Allowed? |
+|---|---|
+| Use it on any server, even one that sells ranks, perks, items or paid access | ✅ No need to ask |
+| Hosting providers and modpacks shipping it | ✅ |
+| Change it for your own servers | ✅ |
+| Fork it to contribute changes back | ✅ |
+| Publish, share or sell a modified version, fork or port, even for free | ❌ |
+| Run a public API or service built from this code for other servers | ❌ |
+
+In short: use it however you like, just don't offer an alternative to URLCustomDiscs or to its API built from this code.
+
+Another use in mind? Ask me on [Discord](https://discord.com/invite/tdWztKWzcm).
+
+This license applies to every version of URLCustomDiscs.
 
 ## Disclaimer
 

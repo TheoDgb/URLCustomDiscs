@@ -20,10 +20,7 @@ hero:
       link: https://modrinth.com/plugin/url-custom-discs
 
 features:
-  - icon:
-      src: /icons/link.png
-      width: 48
-      height: 48
+  - icon: 🔗
     title: From a link, in game
     details: Paste a link to an audio file, give the disc a name, and a few seconds later it is in your inventory. Every player online gets it right away.
   - icon:

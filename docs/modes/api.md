@@ -46,7 +46,7 @@ The URLCustomDiscs API is **free**. I host it myself, so it has a few limits to 
 
 - **If you stop:** your discs stay. You can still play, rename and delete them, but not add more than the free limit.
 - **New server:** type `/customdisc premium` on the new server to see its code, then `/customdisc premium move <code>` on the old one.
-- One membership covers **one server**. Premium does not allow commercial use (see [License](/about/license)).
+- One membership covers **one server**.
 
 ## What the API stores
 

@@ -107,7 +107,7 @@ export default defineConfig({
     outline: { level: [2, 3], label: 'On this page' },
 
     footer: {
-      message: 'Free for non-commercial servers (PolyForm Noncommercial 1.0.0).',
+      message: 'Free for every server (PolyForm Shield 1.0.0).',
       copyright: 'Made by TheoDgb',
     },
   },
