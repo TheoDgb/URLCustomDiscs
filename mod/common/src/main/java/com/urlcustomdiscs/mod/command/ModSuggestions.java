@@ -5,7 +5,6 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.server.level.ServerPlayer;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
@@ -61,20 +60,7 @@ final class ModSuggestions {
         }
     }
 
-    /**
-     * The command source: the context's source before 26.4; since, the player of the suggestion context
-     * (its entity()), or null.
-     */
     private static CommandSourceStack sourceOf(CommandContext<?> context) {
-        Object source = context.getSource();
-        if (source instanceof CommandSourceStack stack) {
-            return stack;
-        }
-        try {
-            Object entity = source.getClass().getMethod("entity").invoke(source);
-            return entity instanceof ServerPlayer player ? player.createCommandSourceStack() : null;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
-        }
+        return CommandSources.of(context.getSource());
     }
 }

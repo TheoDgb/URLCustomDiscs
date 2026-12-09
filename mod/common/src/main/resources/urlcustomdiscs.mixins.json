@@ -4,8 +4,10 @@
   "package": "com.urlcustomdiscs.mod.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "CommandBoxMixin",
     "ItemEntityMixin",
     "JukeboxSongPlayerMixin",
+    "ParseContextMixin",
     "ServerHandshakePacketListenerImplMixin",
     "ServerPlayerMixin"
   ],
