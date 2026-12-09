@@ -44,8 +44,7 @@ deletes a server and its packs at any time.
 
 Premium is a monthly Ko-fi membership for one server. Cancelling stops the renewals; Premium lasts until the
 end of the paid period, then the free limits apply again and nothing is deleted. Refunds follow the terms
-shown on the Ko-fi page. Premium does not include permission for commercial use of the plugin
-(see [LICENSE.md](LICENSE.md)).
+shown on the Ko-fi page.
 
 ## Changes and end of service
 

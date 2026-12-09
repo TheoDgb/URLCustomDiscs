@@ -1,27 +1,27 @@
 Required Notice: Copyright TheoDgb (https://github.com/TheoDgb/URLCustomDiscs)
 
-URLCustomDiscs (the plugin, the API and every other part of this repository) is free for non-commercial use
-under the PolyForm Noncommercial License 1.0.0 below. Commercial use needs separate written permission from
-the author.
+URLCustomDiscs (the plugin, the mod, the API and every other part of this repository) is licensed under the
+PolyForm Shield License 1.0.0 below: you may use it for any purpose, including commercial ones, except to
+provide a product that competes with it, or with the URLCustomDiscs API and Premium.
 
-How the author reads "commercial" for Minecraft servers (a clarification of the license below, not a change
-to it):
+How the author reads "competes" (a clarification of the license below, not a change to it):
 
-- Commercial: running URLCustomDiscs on a server that sells anything to its players: ranks, perks, items,
-  cosmetics, paid access, or anything else given in exchange for money, whether or not the server also takes
-  donations. Selling the plugin or its code, or offering a paid service based on it (such as hosting an API),
-  is commercial too.
-- Not commercial: personal, friends, community, school or other servers that sell nothing to their players,
-  including servers that accept donations with nothing given in return.
-- A URLCustomDiscs Premium membership does not include permission for commercial use.
+- Allowed, with nothing to ask: running URLCustomDiscs on any server, including servers that sell ranks,
+  perks, items or paid access; hosting providers and modpacks that ship it; changing it for your own servers;
+  forking it to contribute changes back to this repository.
+- Competing, so not allowed: publishing, sharing or selling a modified version, fork or port of
+  URLCustomDiscs for others to use instead of it, even for free; running a public API or service built from
+  this code for other servers, instead of the URLCustomDiscs API.
 
-To ask for permission, contact the author on the URLCustomDiscs Discord: https://discord.com/invite/tdWztKWzcm
+For any other use, contact the author on the URLCustomDiscs Discord: https://discord.com/invite/tdWztKWzcm
+
+This license applies to every version of URLCustomDiscs.
 
 ---
 
-# PolyForm Noncommercial License 1.0.0
+# PolyForm Shield License 1.0.0
 
-<https://polyformproject.org/licenses/noncommercial/1.0.0>
+<https://polyformproject.org/licenses/shield/1.0.0>
 
 ## Acceptance
 
@@ -49,17 +49,27 @@ The licensor grants you an additional copyright license to make changes and new 
 
 The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
 
-## Noncommercial Purposes
+## Noncompete
 
-Any noncommercial purpose is a permitted purpose.
+Any purpose is a permitted purpose, except for providing any product that competes with the software or any product the licensor or any of its affiliates provides using the software.
 
-## Personal Uses
+## Competition
 
-Personal use for research, experiment, and testing for the benefit of public knowledge, personal study, private entertainment, hobby projects, amateur pursuits, or religious observance, without any anticipated commercial application, is use for a permitted purpose.
+Goods and services compete even when they provide functionality through different kinds of interfaces or for different technical platforms.  Applications can compete with services, libraries with plugins, frameworks with development tools, and so on, even if they're written in different programming languages or for different computer architectures.  Goods and services compete even when provided free of charge.  If you market a product as a practical substitute for the software or another product, it definitely competes.
 
-## Noncommercial Organizations
+## New Products
 
-Use by any charitable organization, educational institution, public research organization, public safety or health organization, environmental protection organization, or government institution is use for a permitted purpose regardless of the source of funding or obligations resulting from the funding.
+If you are using the software to provide a product that does not compete, but the licensor or any of its affiliates brings your product into competition by providing a new version of the software or another product using the software, you may continue using versions of the software available under these terms beforehand to provide your competing product, but not any later versions.
+
+## Discontinued Products
+
+You may begin using the software to compete with a product or service that the licensor or any of its affiliates has stopped providing, unless the licensor includes a plain-text line beginning with `Licensor Line of Business:` with the software that mentions that line of business.  For example:
+
+> Licensor Line of Business: YoyodyneCMS Content Management System (http://example.com/cms)
+
+## Sales of Business
+
+If the licensor or any of its affiliates sells a line of business developing the software or using the software to provide a product, the buyer can also enforce [Noncompete](#noncompete) for that product.
 
 ## Fair Use
 
@@ -85,9 +95,15 @@ The first time you are notified in writing that you have violated any of these t
 
 The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
 
+A **product** can be a good or service, or a combination of them.
+
 **You** refers to the individual or entity agreeing to these terms.
 
-**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
+**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all its affiliates.
+
+**Affiliates** means the other organizations than an organization has control over, is under the control of, or is under common control with.
+
+**Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
 
 **Your licenses** are all the licenses granted to you for the software under these terms.
 
