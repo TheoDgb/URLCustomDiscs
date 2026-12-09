@@ -9,16 +9,19 @@ export default defineConfig({
   description: 'Create and play custom music discs from a link or an audio file, right in game. Paper plugin and Fabric/NeoForge mod.',
   lang: 'en-US',
   // The site is served from theodgb.github.io/URLCustomDiscs/. With a domain of your own, set base to '/'.
-  base: '/URLCustomDiscs/',
+  // base: '/URLCustomDiscs/',
+  base: '/',
   cleanUrls: true,
   lastUpdated: true,
   // The README images live in docs/media; they are not pages.
   srcExclude: ['media/**', 'README.md'],
 
   head: [
-    ['link', { rel: 'icon', type: 'image/png', href: '/URLCustomDiscs/favicon.png' }],
+    // ['link', { rel: 'icon', type: 'image/png', href: '/URLCustomDiscs/favicon.png' }],
+    ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
     ['meta', { name: 'theme-color', content: '#3d9be0' }],
-    ['meta', { property: 'og:image', content: 'https://theodgb.github.io/URLCustomDiscs/logo.png' }],
+    // ['meta', { property: 'og:image', content: 'https://theodgb.github.io/URLCustomDiscs/logo.png' }],
+    ['meta', { property: 'og:image', content: 'https://ucd-docs.theodgb.dev/logo.png' }],
   ],
 
   markdown: {
