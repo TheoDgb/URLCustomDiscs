@@ -111,11 +111,11 @@ const result = computed<Result | null>(() => {
     return api(a.streaming)
   }
   // Fabric or NeoForge server.
-  if (a.bedrock === undefined) {
-    return null
-  }
   if (a.streaming && selfHostedPossible) {
     return selfHosted()
+  }
+  if (a.bedrock === undefined) {
+    return null
   }
   if (a.bedrock) {
     return api(a.streaming)
