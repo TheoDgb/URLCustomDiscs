@@ -16,7 +16,7 @@ config-version: 1
 mode: api
 
 api:
-  # Address of the URLCustomDiscs API. Only change it if you run your own.
+  # Address of the URLCustomDiscs API.
   url: https://ucd.theodgb.dev
 
 # Print extra information to the console, and enable /customdisc debug (operators only).

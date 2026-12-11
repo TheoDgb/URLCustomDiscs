@@ -1,5 +1,7 @@
 package com.urlcustomdiscs.mod.pack;
 
+import com.urlcustomdiscs.pack.JoinHosts;
+
 import java.net.SocketAddress;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -49,18 +51,6 @@ public final class JoinAddresses {
      * and SRV records leave a final dot.
      */
     static String clean(String hostName) {
-        if (hostName == null) {
-            return null;
-        }
-        String host = hostName;
-        int nul = host.indexOf('\0');
-        if (nul >= 0) {
-            host = host.substring(0, nul);
-        }
-        host = host.strip();
-        if (host.endsWith(".")) {
-            host = host.substring(0, host.length() - 1);
-        }
-        return host.isEmpty() ? null : host;
+        return JoinHosts.clean(hostName);
     }
 }
