@@ -127,7 +127,7 @@ public final class PackDistributor {
     /** The address the player typed to join: it reaches this machine, so the HTTP server is there too. */
     private static String hostFor(Player player) {
         InetSocketAddress virtualHost = player.getVirtualHost();
-        String host = virtualHost != null ? virtualHost.getHostString() : null;
+        String host = virtualHost != null ? JoinHosts.clean(virtualHost.getHostString()) : null;
         if (host == null || host.isBlank()) {
             host = Bukkit.getIp();
         }

@@ -14,7 +14,7 @@ URLCustomDiscs comes in two versions, with the same commands and the same discs:
 | | Plugin | Mod |
 |---|---|---|
 | For | Paper servers | Fabric and NeoForge: modded servers and singleplayer |
-| Minecraft | Paper 26.1 or newer | 26.1.2, 26.2, 26.3 and 26.4 (Fabric and NeoForge) |
+| Minecraft | Paper 1.21.6 to 26.4 | 26.1.2, 26.2, 26.3 and 26.4 (Fabric and NeoForge) |
 | Players need it | No | No, except in [client mode](/modes/client) |
 
 ## How it works

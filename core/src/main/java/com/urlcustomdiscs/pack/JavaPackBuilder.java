@@ -45,8 +45,11 @@ import java.util.zip.ZipOutputStream;
  */
 public final class JavaPackBuilder {
 
-    /** Resource pack format of Minecraft 26.1. No upper limit: the pack only uses long-stable features. */
-    private static final int MIN_PACK_FORMAT = 84;
+    /**
+     * Resource pack format of Minecraft 1.21.6, the oldest version the plugin supports (item model definitions
+     * in assets/.../items/ need 1.21.4). No upper limit: the pack only uses long-stable features.
+     */
+    private static final int MIN_PACK_FORMAT = 63;
     private static final int MAX_PACK_FORMAT = 999;
 
     private static final String ASSETS = "assets/" + SlotKeys.NAMESPACE + "/";
@@ -113,6 +116,13 @@ public final class JavaPackBuilder {
     private static JsonObject packMeta() {
         JsonObject pack = new JsonObject();
         pack.addProperty("description", "URLCustomDiscs");
+        // 1.21.9 and newer read min_format/max_format. Older versions (format below 65) read pack_format and
+        // supported_formats, which must then also be there and give the same range.
+        pack.addProperty("pack_format", MIN_PACK_FORMAT);
+        JsonArray supported = new JsonArray();
+        supported.add(MIN_PACK_FORMAT);
+        supported.add(MAX_PACK_FORMAT);
+        pack.add("supported_formats", supported);
         pack.addProperty("min_format", MIN_PACK_FORMAT);
         pack.addProperty("max_format", MAX_PACK_FORMAT);
         JsonObject root = new JsonObject();

@@ -4,7 +4,7 @@ main: com.urlcustomdiscs.URLCustomDiscsPlugin
 bootstrapper: com.urlcustomdiscs.URLCustomDiscsBootstrap
 loader: com.urlcustomdiscs.URLCustomDiscsLoader
 description: Create and play custom music discs from URLs.
-api-version: '26.1'
+api-version: '1.21.6'
 authors: [ TheoDgb ]
 website: https://github.com/TheoDgb/URLCustomDiscs
 
