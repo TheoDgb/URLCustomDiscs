@@ -15,7 +15,7 @@ Its files are created in `plugins/URLCustomDiscs/`: `config.yml`, `messages.yml`
 
 == Fabric (mod)
 
-**Needs:** Minecraft 26.1 or newer, [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api).
+**Needs:** Minecraft 1.21.11 or newer, [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api).
 
 1. Download the Fabric file **for your Minecraft version** (on Modrinth, filter by game version and loader).
 2. Put it in the `mods/` folder, with Fabric API.
@@ -25,7 +25,7 @@ Its files are created in `config/urlcustomdiscs/`: `config.yml`, `messages.yml` 
 
 == NeoForge (mod)
 
-**Needs:** Minecraft 26.1 or newer and [NeoForge](https://neoforged.net/).
+**Needs:** Minecraft 1.21.11 or newer and [NeoForge](https://neoforged.net/).
 
 1. Download the NeoForge file **for your Minecraft version** (on Modrinth, filter by game version and loader).
 2. Put it in the `mods/` folder.
