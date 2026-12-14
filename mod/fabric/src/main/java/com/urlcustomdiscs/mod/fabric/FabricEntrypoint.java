@@ -19,9 +19,9 @@ public final class FabricEntrypoint implements ModInitializer {
     public void onInitialize() {
         UrlCustomDiscsMod.init();
         // Client mode messages (registered on both sides: a game with the mod accepts them).
-        PayloadTypeRegistry.clientboundPlay().register(DiscCatalogPayload.TYPE, DiscCatalogPayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(AudioChunkPayload.TYPE, AudioChunkPayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(AudioRequestPayload.TYPE, AudioRequestPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(DiscCatalogPayload.TYPE, DiscCatalogPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AudioChunkPayload.TYPE, AudioChunkPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(AudioRequestPayload.TYPE, AudioRequestPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AudioRequestPayload.TYPE,
                 (payload, context) -> UrlCustomDiscsMod.onAudioRequest(context.player(), payload));
         ServerTickEvents.END_SERVER_TICK.register(UrlCustomDiscsMod::onServerTick);

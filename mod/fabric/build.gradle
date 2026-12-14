@@ -1,12 +1,16 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.fabricmc.fabric-loom'
+    id 'net.fabricmc.fabric-loom-remap'
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:${minecraft_version}")
-    implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
+    // Minecraft 1.21.11 is obfuscated: the code uses Mojang's names, Loom remaps the jar.
+    mappings(loom.officialMojangMappings())
+    modImplementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
+    // Permissions (LuckPerms...): lucko's API, inside the jar so players have nothing to install.
+    include(modImplementation("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}"))
 
     // Libraries shipped inside the mod jar (see multiloader-loader: bundled).
     bundledModules().each { include(it) }
@@ -33,6 +37,13 @@ loom {
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
 ['apiElements', 'runtimeElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
     configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+loom.remapConfigurations.configureEach {
+    configurations.named(it.name) {
         attributes {
             attribute(loaderAttribute, 'fabric')
         }

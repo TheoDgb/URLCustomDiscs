@@ -28,8 +28,8 @@
     },
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
-        "fabric-api": ">=0.149.0",
-        "fabric-permission-api-v1": "*",
+        "fabric-api": "*",
+        "fabric-permissions-api-v0": "*",
         "minecraft": "~${minecraft_version}",
         "java": ">=${java_version}"
     }

@@ -3,8 +3,7 @@ package com.urlcustomdiscs.mod.fabric;
 import com.urlcustomdiscs.mod.UrlCustomDiscsMod;
 import com.urlcustomdiscs.mod.permission.ModPermissions;
 import com.urlcustomdiscs.mod.platform.Platform;
-import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
-import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import me.lucko.fabric.api.permissions.v0.Permissions;
 import com.urlcustomdiscs.mod.network.DiscCatalogPayload;
 import com.urlcustomdiscs.mod.network.ModNetwork;
 import net.fabricmc.api.EnvType;
@@ -13,7 +12,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.resources.Identifier;
 
 import java.nio.file.Path;
 import java.util.function.Predicate;
@@ -43,29 +41,22 @@ public final class FabricPlatform implements Platform {
     }
 
     /**
-     * Fabric API's permission API: LuckPerms and other permission mods answer it, operator levels otherwise.
-     * Nodes are identifiers here: urlcustomdiscs:create.url (urlcustomdiscs.create.url in LuckPerms).
+     * lucko's fabric-permissions-api (Fabric API has no permission API before 26.1.2): LuckPerms and other
+     * permission mods answer it, operator levels otherwise. Same nodes as the plugin: urlcustomdiscs.create.url...
      */
     @Override
     public ModPermissions.PermissionHook permissionHook() {
         return new ModPermissions.PermissionHook() {
             @Override
             public boolean has(CommandSourceStack source, ModPermissions.Action action) {
-                return ((PermissionContextOwner) (Object) source).checkPermission(node(action), action.defaultLevel());
+                return Permissions.check(source, action.node(), action.defaultLevel());
             }
 
-            /** Fabric's own predicate: the only kind Minecraft 26.4 accepts on a command besides its own. */
             @Override
-            @SuppressWarnings("unchecked")
             public Predicate<CommandSourceStack> commandRequirement(ModPermissions.Action action) {
-                Predicate<?> requirement = PermissionPredicates.<PermissionContextOwner>require(node(action), action.defaultLevel());
-                return (Predicate<CommandSourceStack>) requirement;
+                return Permissions.require(action.node(), action.defaultLevel());
             }
         };
-    }
-
-    private static Identifier node(ModPermissions.Action action) {
-        return Identifier.fromNamespaceAndPath(ModPermissions.Action.NAMESPACE, action.path());
     }
 
     @Override

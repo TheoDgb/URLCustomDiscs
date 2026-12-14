@@ -336,7 +336,8 @@ public final class ClientDiscs {
     private static void overlay(MessageKey key, com.urlcustomdiscs.mod.message.text.TagResolver... placeholders) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.player.sendOverlayMessage(UrlCustomDiscsMod.services().messages().getNative(key, placeholders));
+            // 1.21.11: no sendOverlayMessage yet, the action bar is displayClientMessage(..., true).
+            minecraft.player.displayClientMessage(UrlCustomDiscsMod.services().messages().getNative(key, placeholders), true);
         }
     }
 

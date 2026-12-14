@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.JukeboxPlayable;
@@ -38,7 +39,7 @@ public final class DiscItems {
     public static ItemStack create(HolderLookup.Provider registries, String discId, int slot, String displayName) {
         var song = registries.lookupOrThrow(Registries.JUKEBOX_SONG).getOrThrow(ModSlots.songKey(slot));
         ItemStack item = new ItemStack(Items.MUSIC_DISC_13);
-        item.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(song));
+        item.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(song)));
         item.set(DataComponents.ITEM_MODEL, ModSlots.id(slot));
         item.set(DataComponents.ITEM_NAME, ModSlots.itemName(slot, displayName));
         CustomData.update(DataComponents.CUSTOM_DATA, item, tag -> {
@@ -58,7 +59,8 @@ public final class DiscItems {
         if (playable == null) {
             return OptionalInt.empty();
         }
-        return playable.song().unwrapKey().map(key -> {
+        // 1.21.11: the song is an EitherHolder (a holder or only its key), whose key is all we need.
+        return playable.song().key().map(key -> {
             Identifier id = key.identifier();
             if (!SlotKeys.NAMESPACE.equals(id.getNamespace()) || !id.getPath().startsWith(SLOT_PREFIX)) {
                 return OptionalInt.empty();
@@ -85,7 +87,7 @@ public final class DiscItems {
     /** Points an existing copy to its disc's current slot and name (same as {@link #create}, in place). */
     public static void update(HolderLookup.Provider registries, ItemStack item, int slot, String displayName) {
         var song = registries.lookupOrThrow(Registries.JUKEBOX_SONG).getOrThrow(ModSlots.songKey(slot));
-        item.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(song));
+        item.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(song)));
         item.set(DataComponents.ITEM_MODEL, ModSlots.id(slot));
         item.set(DataComponents.ITEM_NAME, ModSlots.itemName(slot, displayName));
     }
