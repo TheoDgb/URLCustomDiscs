@@ -80,6 +80,17 @@ def generateJukeboxSongs = tasks.register('generateJukeboxSongs') {
         def textures = new File(assets, 'textures/item')
         textures.mkdirs()
         java.nio.file.Files.copy(discTexture.toPath(), new File(textures, 'custom_disc.png').toPath())
+        // Minecraft 1.21 to 1.21.3: discs carry custom_model_data = 1000000 + slot (core's SlotKeys), and the base
+        // disc's model sends every such value to ours (same file as the legacy overlay of the pack).
+        def vanillaModels = new File(out.get().asFile, 'assets/minecraft/models/item')
+        vanillaModels.deleteDir()
+        vanillaModels.mkdirs()
+        new File(vanillaModels, 'music_disc_13.json').text = '''{
+    "parent": "minecraft:item/template_music_disc",
+    "textures": { "layer0": "minecraft:item/music_disc_13" },
+    "overrides": [ { "predicate": { "custom_model_data": 1000000 }, "model": "urlcustomdiscs:item/custom_disc" } ]
+}
+'''
     }
 }
 

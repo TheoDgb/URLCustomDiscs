@@ -258,7 +258,7 @@ public final class ModServices {
         }
         ApiClient client = new ApiClient(() -> config().apiUrl(), version);
         ApiSync sync = new ApiSync(client, () -> config().apiUrl(), discs, mainThread(),
-            folder.resolve("data").resolve("api.json"), tempFolder(), bedrock, bedrock ? bedrockPack : null,
+            folder.resolve("data").resolve("api.json"), tempFolder(), bedrock, true, bedrock ? bedrockPack : null,
             packs::publish, logger);
         this.api = sync;
         this.creator = new ApiDiscCreator(sync);
@@ -349,7 +349,7 @@ public final class ModServices {
         cleanTemp();
 
         AudioLibrary audio = new AudioLibrary(library);
-        PackService packService = new PackService(new JavaPackBuilder(audio), discs, javaPack, tempFolder(), logger);
+        PackService packService = new PackService(new JavaPackBuilder(audio, true), discs, javaPack, tempFolder(), logger);
         discs.addListener(new PackReactions(packService, audio));
         // Installed or updated in the background; creations wait for them.
         ToolManager tools = new ToolManager(com.urlcustomdiscs.tool.Platform.current(), bin, tempFolder(),

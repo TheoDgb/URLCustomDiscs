@@ -99,7 +99,7 @@ public final class PackJob implements JobQueue.Processor {
             reusePreviousAudio(server, request, library, work, plan);
 
             List<Disc> discs = toDiscs(request);
-            PackBuild javaBuild = new JavaPackBuilder(library).build(discs, work.resolve("java.zip"), work);
+            PackBuild javaBuild = new JavaPackBuilder(library, request.legacy()).build(discs, work.resolve("java.zip"), work);
             long javaSize = checkSize(javaBuild.file(), plan, "java", server.javaPack());
 
             BedrockPackBuilder.Result bedrockBuild = null;

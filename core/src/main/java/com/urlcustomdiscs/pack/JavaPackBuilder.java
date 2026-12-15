@@ -39,18 +39,28 @@ import java.util.zip.ZipOutputStream;
  * assets/urlcustomdiscs/items/slot_N.json       item model of each used slot → models/item/custom_disc
  * assets/urlcustomdiscs/models/item/custom_disc.json
  * assets/urlcustomdiscs/textures/item/custom_disc.png   texture shared by every disc
+ * legacy/assets/minecraft/models/item/music_disc_13.json   only with the legacy option, see below
  * </pre>
+ * Legacy option (servers on Minecraft 1.21 to 1.21.3, which have no item model definitions): the pack also accepts
+ * their formats, and an overlay that only they apply gives the base disc a custom_model_data override to our model.
+ * Without it, newer clients never receive that folder.
  * The zip is deterministic (sorted entries, fixed dates): the same discs always give the same
  * SHA-1, so players do not download a pack that did not change.
  */
 public final class JavaPackBuilder {
 
     /**
-     * Resource pack format of Minecraft 1.21.4 (46), the oldest version the plugin or the mod supports (item model
-     * definitions in assets/.../items/ need 1.21.4). No upper limit: the pack only uses long-stable features.
+     * Resource pack format of Minecraft 1.21.4 (46), the oldest version the item model definitions in
+     * assets/.../items/ work with. No upper limit: the pack only uses long-stable features.
      */
     private static final int MIN_PACK_FORMAT = 46;
     private static final int MAX_PACK_FORMAT = 999;
+    /** Legacy option: Minecraft 1.21 (34) to 1.21.3 (42, so up to 45, the last format before 1.21.4). */
+    private static final int LEGACY_MIN_PACK_FORMAT = 34;
+    private static final int LEGACY_MAX_PACK_FORMAT = MIN_PACK_FORMAT - 1;
+    private static final String LEGACY_OVERLAY = "legacy";
+    /** The vanilla disc every custom disc is based on (same as the plugin and the mod). */
+    private static final String BASE_DISC = "music_disc_13";
 
     private static final String ASSETS = "assets/" + SlotKeys.NAMESPACE + "/";
     private static final String DISC_MODEL = "item/custom_disc";
@@ -59,9 +69,16 @@ public final class JavaPackBuilder {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private final AudioLibrary library;
+    private final boolean legacy;
 
     public JavaPackBuilder(AudioLibrary library) {
+        this(library, false);
+    }
+
+    /** @param legacy also for Minecraft 1.21 to 1.21.3, see the class comment. */
+    public JavaPackBuilder(AudioLibrary library, boolean legacy) {
         this.library = library;
+        this.legacy = legacy;
     }
 
     /** Builds into {@code tempDir}, then replaces {@code output} in one move. */
@@ -84,7 +101,7 @@ public final class JavaPackBuilder {
         Path temp = Files.createTempFile(tempDir, "java-pack-", ".zip");
         try {
             try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(temp))) {
-                writeJson(zip, "pack.mcmeta", packMeta());
+                writeJson(zip, "pack.mcmeta", packMeta(legacy));
                 writeBytes(zip, "pack.png", PackAssets.packIcon());
                 writeJson(zip, ASSETS + "models/" + DISC_MODEL + ".json", discModel());
                 writeBytes(zip, ASSETS + "textures/" + DISC_MODEL + ".png", PackAssets.discTexture());
@@ -92,6 +109,10 @@ public final class JavaPackBuilder {
                 writeJson(zip, ASSETS + "lang/en_us.json", lang(discs));
                 for (Disc disc : discs) {
                     writeJson(zip, ASSETS + "items/" + SlotKeys.path(disc.slot()) + ".json", itemModel());
+                }
+                if (legacy) {
+                    writeJson(zip, LEGACY_OVERLAY + "/assets/minecraft/models/item/" + BASE_DISC + ".json",
+                            legacyBaseDiscModel());
                 }
                 // Ogg Vorbis is already compressed: storing it as is is faster and not bigger.
                 zip.setLevel(Deflater.NO_COMPRESSION);
@@ -113,20 +134,60 @@ public final class JavaPackBuilder {
         return ASSETS + "sounds/discs/" + discId + ".ogg";
     }
 
-    private static JsonObject packMeta() {
+    private static JsonObject packMeta(boolean legacy) {
+        int min = legacy ? LEGACY_MIN_PACK_FORMAT : MIN_PACK_FORMAT;
         JsonObject pack = new JsonObject();
         pack.addProperty("description", "URLCustomDiscs");
         // 1.21.9 and newer read min_format/max_format. Older versions (format below 65) read pack_format and
         // supported_formats, which must then also be there and give the same range.
-        pack.addProperty("pack_format", MIN_PACK_FORMAT);
-        JsonArray supported = new JsonArray();
-        supported.add(MIN_PACK_FORMAT);
-        supported.add(MAX_PACK_FORMAT);
-        pack.add("supported_formats", supported);
-        pack.addProperty("min_format", MIN_PACK_FORMAT);
+        pack.addProperty("pack_format", min);
+        pack.add("supported_formats", range(min, MAX_PACK_FORMAT));
+        pack.addProperty("min_format", min);
         pack.addProperty("max_format", MAX_PACK_FORMAT);
         JsonObject root = new JsonObject();
         root.add("pack", pack);
+        if (legacy) {
+            // Same two spellings for the overlay range: "formats" for older versions, min/max_format for 1.21.9+.
+            JsonObject entry = new JsonObject();
+            entry.add("formats", range(LEGACY_MIN_PACK_FORMAT, LEGACY_MAX_PACK_FORMAT));
+            entry.addProperty("min_format", LEGACY_MIN_PACK_FORMAT);
+            entry.addProperty("max_format", LEGACY_MAX_PACK_FORMAT);
+            entry.addProperty("directory", LEGACY_OVERLAY);
+            JsonArray entries = new JsonArray();
+            entries.add(entry);
+            JsonObject overlays = new JsonObject();
+            overlays.add("entries", entries);
+            root.add("overlays", overlays);
+        }
+        return root;
+    }
+
+    private static JsonArray range(int min, int max) {
+        JsonArray range = new JsonArray();
+        range.add(min);
+        range.add(max);
+        return range;
+    }
+
+    /**
+     * Minecraft 1.21 to 1.21.3: the vanilla model of the base disc, plus one override. An override applies from its
+     * custom_model_data up, and every slot looks the same, so one is enough: real "13" discs (no custom_model_data)
+     * keep their look.
+     */
+    private static JsonObject legacyBaseDiscModel() {
+        JsonObject textures = new JsonObject();
+        textures.addProperty("layer0", "minecraft:item/" + BASE_DISC);
+        JsonObject predicate = new JsonObject();
+        predicate.addProperty("custom_model_data", SlotKeys.LEGACY_MODEL_DATA_BASE);
+        JsonObject override = new JsonObject();
+        override.add("predicate", predicate);
+        override.addProperty("model", SlotKeys.NAMESPACE + ":" + DISC_MODEL);
+        JsonArray overrides = new JsonArray();
+        overrides.add(override);
+        JsonObject root = new JsonObject();
+        root.addProperty("parent", "minecraft:item/template_music_disc");
+        root.add("textures", textures);
+        root.add("overrides", overrides);
         return root;
     }
 
