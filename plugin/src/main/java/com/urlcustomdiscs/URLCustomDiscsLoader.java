@@ -17,10 +17,21 @@ public final class URLCustomDiscsLoader implements PluginLoader {
     @Override
     public void classloader(PluginClasspathBuilder classpathBuilder) {
         MavenLibraryResolver resolver = new MavenLibraryResolver();
-        resolver.addRepository(new RemoteRepository.Builder(
-                "central", "default", MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR).build());
+        resolver.addRepository(new RemoteRepository.Builder("central", "default", centralUrl()).build());
         // Reads the .tar.xz FFmpeg builds for Linux.
         resolver.addDependency(new Dependency(new DefaultArtifact("org.tukaani:xz:1.10"), null));
         classpathBuilder.addLibrary(resolver);
+    }
+
+    /**
+     * Paper's Maven Central mirror when this Paper has one (MAVEN_CENTRAL_DEFAULT_MIRROR, added after 1.21.1, which
+     * this branch compiles against), Maven Central itself otherwise.
+     */
+    private static String centralUrl() {
+        try {
+            return (String) MavenLibraryResolver.class.getField("MAVEN_CENTRAL_DEFAULT_MIRROR").get(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return "https://repo.maven.apache.org/maven2/";
+        }
     }
 }

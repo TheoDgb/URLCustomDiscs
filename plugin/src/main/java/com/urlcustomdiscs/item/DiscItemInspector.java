@@ -2,7 +2,6 @@ package com.urlcustomdiscs.item;
 
 import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.disc.DiscService;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.inventory.ItemStack;
@@ -12,7 +11,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /** Tells whether an item is one of our discs, and whether it is still correct. */
-@SuppressWarnings("UnstableApiUsage")
 public final class DiscItemInspector {
 
     public enum State {
@@ -45,7 +43,7 @@ public final class DiscItemInspector {
     }
 
     public Result inspect(ItemStack item) {
-        if (item == null || item.isEmpty()) {
+        if (item == null || item.getType().isAir()) {
             return NOT_OURS;
         }
         OptionalInt slot = items.slotOf(item);
@@ -63,7 +61,11 @@ public final class DiscItemInspector {
     }
 
     private static boolean hasName(ItemStack item, String displayName) {
-        Component name = item.getData(DataComponentTypes.ITEM_NAME);
+        // Paper 1.21 to 1.21.2 have no data component API: the item name through ItemMeta.
+        if (!item.hasItemMeta() || !item.getItemMeta().hasItemName()) {
+            return false;
+        }
+        Component name = item.getItemMeta().itemName();
         return name instanceof TranslatableComponent translatable
                 && Objects.equals(translatable.fallback(), displayName);
     }

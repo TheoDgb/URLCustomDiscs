@@ -5,9 +5,9 @@ import com.urlcustomdiscs.bedrock.GeyserMapping;
 import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.disc.storage.DiscStore;
 import com.urlcustomdiscs.jukebox.JukeboxSlots;
+import com.urlcustomdiscs.jukebox.SlotDatapack;
 import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
-import io.papermc.paper.registry.event.RegistryEvents;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -20,8 +20,10 @@ import java.util.Map;
 /**
  * Runs before the server is fully started, before worlds load and registries are frozen.
  *
- * <p>Registers the pool of jukebox song slots. The registry is frozen after startup, so discs
- * created later take a free slot instead of registering a new song.
+ * <p>Declares the pool of jukebox song slots. The registry is frozen after startup, so discs
+ * created later take a free slot instead of registering a new song. Paper 1.21 to 1.21.5 have no
+ * registry API for jukebox songs: the slots come from a datapack written into the main world here,
+ * before the worlds load (see {@link SlotDatapack}).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class URLCustomDiscsBootstrap implements PluginBootstrap {
@@ -30,19 +32,15 @@ public final class URLCustomDiscsBootstrap implements PluginBootstrap {
     public void bootstrap(BootstrapContext context) {
         Map<Integer, String> namesBySlot = loadNamesBySlot(context);
 
-        context.getLifecycleManager().registerEventHandler(RegistryEvents.JUKEBOX_SONG.compose(), event -> {
-            for (int slot = 0; slot < JukeboxSlots.SLOT_COUNT; slot++) {
-                final int s = slot;
-                // The fallback is what Bedrock players see in Now Playing: it can only be set here, at startup.
-                String fallback = namesBySlot.getOrDefault(s, JukeboxSlots.GENERIC_NAME);
-                event.registry().register(JukeboxSlots.songKey(s), builder -> builder
-                        .soundEvent(sound -> sound.empty().location(JukeboxSlots.soundKey(s)))
-                        .description(JukeboxSlots.description(s, fallback))
-                        .lengthInSeconds(JukeboxSlots.SLOT_LENGTH_SECONDS)
-                        .comparatorOutput(15));
-            }
-            context.getLogger().info("Registered {} jukebox song slots.", JukeboxSlots.SLOT_COUNT);
-        });
+        try {
+            // plugins/URLCustomDiscs -> the server folder.
+            Path world = SlotDatapack.worldFolder(context.getDataDirectory().toAbsolutePath().getParent().getParent());
+            SlotDatapack.write(world, namesBySlot);
+            context.getLogger().info("Wrote {} jukebox song slots to {}.", JukeboxSlots.SLOT_COUNT,
+                    world.resolve("datapacks").resolve(SlotDatapack.FOLDER_NAME));
+        } catch (IOException | RuntimeException e) {
+            context.getLogger().error("Could not write the jukebox song datapack: custom discs will not play.", e);
+        }
 
         installGeyserMapping(context);
     }

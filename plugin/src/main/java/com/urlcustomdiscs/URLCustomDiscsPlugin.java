@@ -183,7 +183,7 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
 
     private void setUpSelfHostedMode() {
         AudioLibrary library = new AudioLibrary(paths.library());
-        this.packService = new PackService(new JavaPackBuilder(library), discService,
+        this.packService = new PackService(new JavaPackBuilder(library, true), discService,
             paths.javaPack().resolve("URLCustomDiscs.zip"), paths.temp(), getSLF4JLogger());
         discService.addListener(new PackReactions(packService, library));
         // Self-hosted tools: installed or updated in the background, creations wait for them.
@@ -249,7 +249,7 @@ public final class URLCustomDiscsPlugin extends JavaPlugin {
 
         ApiClient client = new ApiClient(() -> configService.get().apiUrl(), getPluginMeta().getVersion());
         this.apiSync = new ApiSync(client, () -> configService.get().apiUrl(), discService, taskService.mainThread(),
-            paths.root().resolve("data").resolve("api.json"), paths.temp(), bedrock, bedrockPack,
+            paths.root().resolve("data").resolve("api.json"), paths.temp(), bedrock, true, bedrockPack,
             packDistributor::publish, getSLF4JLogger());
         discService.addListener(new ApiPackReactions(apiSync));
         this.discCreator = new ApiDiscCreator(apiSync);

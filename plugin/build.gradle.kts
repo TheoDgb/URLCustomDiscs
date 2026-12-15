@@ -47,6 +47,8 @@ tasks {
         // Same test server folder as before the split into modules.
         runDirectory = rootProject.layout.projectDirectory.dir("run")
         jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
+        // Paper 1.21 to 1.21.5 run on Java 21: on Java 25, the spark profiler they bundle crashes the JVM.
+        javaLauncher = project.extensions.getByType<JavaToolchainService>().launcherFor { languageVersion = JavaLanguageVersion.of(21) }
         // Bedrock test players (Geyser + Floodgate), downloaded into run/plugins
         downloadPlugins {
             url("https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot")

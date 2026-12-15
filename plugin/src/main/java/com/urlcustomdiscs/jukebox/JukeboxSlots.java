@@ -1,13 +1,11 @@
 package com.urlcustomdiscs.jukebox;
 
-import io.papermc.paper.registry.RegistryKey;
-import io.papermc.paper.registry.TypedKey;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import org.bukkit.JukeboxSong;
+import org.bukkit.NamespacedKey;
 
 /**
- * The pool of jukebox song slots registered at every startup. Each disc owns one slot.
+ * The pool of jukebox song slots declared at every startup (datapack, see SlotDatapack). Each disc owns one slot.
  * Paper-typed views of {@link SlotKeys}, which holds the names shared with the pack builders.
  */
 public final class JukeboxSlots {
@@ -29,24 +27,13 @@ public final class JukeboxSlots {
         return SlotKeys.isValid(slot);
     }
 
-    public static TypedKey<JukeboxSong> songKey(int slot) {
-        return TypedKey.create(RegistryKey.JUKEBOX_SONG, slotKey(slot));
+    /** Key of the slot's jukebox song (urlcustomdiscs:slot_N). */
+    public static NamespacedKey songKey(int slot) {
+        return new NamespacedKey(SlotKeys.NAMESPACE, SlotKeys.path(slot));
     }
 
     public static Key soundKey(int slot) {
         return slotKey(slot);
-    }
-
-    public static Key itemModelKey(int slot) {
-        return slotKey(slot);
-    }
-
-    /** Now Playing text: translated by the Java pack, {@code fallback} on Bedrock and without the pack. */
-    public static Component description(int slot, String fallback) {
-        return Component.translatable()
-                .key(SlotKeys.descriptionKey(slot))
-                .fallback(SlotKeys.bedrockSafe(fallback))
-                .build();
     }
 
     /** Item name: translated by the Java pack, {@code fallback} on Bedrock and without the pack. */
