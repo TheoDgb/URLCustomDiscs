@@ -68,7 +68,7 @@ public final class GiveCommand implements SubCommand {
 
         var messages = support.services().messages();
         messages.send(source, MessageKey.GIVE_SUCCESS,
-                support.placeholders(disc, source), Placeholder.unparsed("player", target.getPlainTextName()));
+                support.placeholders(disc, source), Placeholder.unparsed("player", target.getName().getString()));
         if (target != source.getPlayer()) {
             messages.send(target, MessageKey.GIVE_RECEIVED, support.placeholders(disc, source));
         }

@@ -41,7 +41,7 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public boolean isPhysicalClient() {
-        return FMLEnvironment.getDist().isClient();
+        return FMLEnvironment.dist.isClient();
     }
 
     @Override

@@ -4,7 +4,7 @@ import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.mod.message.text.Placeholder;
 import com.urlcustomdiscs.mod.message.text.TagResolver;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.players.NameAndId;
+import com.mojang.authlib.GameProfile;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -48,6 +48,8 @@ public final class ModDiscPlaceholders {
         if (uuid == null) {
             return "Console";
         }
-        return server.services().nameToIdCache().get(uuid).map(NameAndId::name).orElse(uuid.toString());
+        // Before 1.21.9: the profile cache and GameProfile (NameAndId and nameToIdCache came with 1.21.9).
+        var cache = server.getProfileCache();
+        return cache == null ? uuid.toString() : cache.get(uuid).map(GameProfile::getName).orElse(uuid.toString());
     }
 }

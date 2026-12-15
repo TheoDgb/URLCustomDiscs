@@ -28,7 +28,11 @@ neoForge {
 
 dependencies {
     // Libraries shipped inside the mod jar (see multiloader-loader: bundled).
-    bundledModules().each { jarJar(it) }
+    bundledModules().each {
+        jarJar(it)
+        // Dev runs: before NeoForge 21.9 (FML 10), plain libraries on the classpath are not visible to the mod.
+        additionalRuntimeClasspath(it)
+    }
 }
 
 // Implement mcgradleconventions loader attribute

@@ -80,7 +80,7 @@ public final class ClientModeServer {
         if (!network.hasMod(player)) {
             if (config.get().clientRequireMod()) {
                 logger.info("{} does not have the URLCustomDiscs mod: disconnected (client.require-mod).",
-                        player.getPlainTextName());
+                        player.getName().getString());
                 player.connection.disconnect(messages.getNative(MessageKey.CLIENT_MOD_REQUIRED));
             }
             return;
@@ -193,7 +193,7 @@ public final class ClientModeServer {
             return length;
         } catch (IOException e) {
             logger.error("Client mode: could not send {} to {}: {}", transfer.entry.fileName(),
-                    player.getPlainTextName(), e.getMessage());
+                    player.getName().getString(), e.getMessage());
             return -1;
         }
     }

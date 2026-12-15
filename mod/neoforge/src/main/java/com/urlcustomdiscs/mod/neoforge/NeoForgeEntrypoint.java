@@ -29,7 +29,7 @@ public final class NeoForgeEntrypoint {
                 .playToServer(AudioRequestPayload.TYPE, AudioRequestPayload.CODEC,
                         (payload, context) -> UrlCustomDiscsMod.onAudioRequest((ServerPlayer) context.player(), payload)));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> UrlCustomDiscsMod.onServerTick(event.getServer()));
-        if (FMLEnvironment.getDist().isClient()) {
+        if (FMLEnvironment.dist.isClient()) {
             NeoForgeClient.init(modEventBus);
         }
         NeoForge.EVENT_BUS.addListener(NeoForgePermissions::registerNodes);

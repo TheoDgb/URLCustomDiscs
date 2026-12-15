@@ -89,7 +89,7 @@ public final class ModPackDistributor {
                 config.get().resourcePackRequired(), Optional.of(messages.getNative(MessageKey.PACK_PROMPT))));
         sent.put(player.getUUID(), current.sha1());
         if (config.get().debug()) {
-            logger.info("Sent the disc pack to {}: {}", player.getPlainTextName(), url);
+            logger.info("Sent the disc pack to {}: {}", player.getName().getString(), url);
         }
     }
 
