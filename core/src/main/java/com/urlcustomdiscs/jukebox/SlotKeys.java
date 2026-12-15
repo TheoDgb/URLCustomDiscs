@@ -15,8 +15,9 @@ public final class SlotKeys {
     public static final int SLOT_COUNT = 512;
 
     /**
-     * Minecraft 1.21 to 1.21.3 (no item_model component): a disc carries custom_model_data = this + its slot, and the
-     * pack's legacy overlay shows our model for every value from here up (see JavaPackBuilder).
+     * Minecraft 1.21 to 1.21.5 when a disc has no item_model (mod before 1.21.4, plugin before 1.21.6): it carries
+     * custom_model_data = this + its slot, and the pack's legacy overlay shows our model for every value from here up
+     * (see JavaPackBuilder).
      */
     public static final int LEGACY_MODEL_DATA_BASE = 1_000_000;
 
@@ -30,7 +31,7 @@ public final class SlotKeys {
         return slot >= 0 && slot < SLOT_COUNT;
     }
 
-    /** custom_model_data of a disc for Minecraft 1.21 to 1.21.3. */
+    /** custom_model_data of a disc without item_model (Minecraft 1.21 to 1.21.5, see above). */
     public static int legacyModelData(int slot) {
         return LEGACY_MODEL_DATA_BASE + slot;
     }

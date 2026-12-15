@@ -40,10 +40,12 @@ import java.util.zip.ZipOutputStream;
  * assets/urlcustomdiscs/models/item/custom_disc.json
  * assets/urlcustomdiscs/textures/item/custom_disc.png   texture shared by every disc
  * legacy/assets/minecraft/models/item/music_disc_13.json   only with the legacy option, see below
+ * legacy/assets/minecraft/items/music_disc_13.json
  * </pre>
- * Legacy option (servers on Minecraft 1.21 to 1.21.3, which have no item model definitions): the pack also accepts
- * their formats, and an overlay that only they apply gives the base disc a custom_model_data override to our model.
- * Without it, newer clients never receive that folder.
+ * Legacy option (servers on Minecraft 1.21 to 1.21.5 whose discs carry custom_model_data instead of an item_model:
+ * the mod before 1.21.4, the plugin before 1.21.6): the pack also accepts their formats, and an overlay that only
+ * they apply sends custom_model_data to our model, through the old model overrides (1.21 to 1.21.3) and the item
+ * definition (1.21.4 and 1.21.5, which ignore the overrides). Without it, newer clients never receive that folder.
  * The zip is deterministic (sorted entries, fixed dates): the same discs always give the same
  * SHA-1, so players do not download a pack that did not change.
  */
@@ -55,9 +57,9 @@ public final class JavaPackBuilder {
      */
     private static final int MIN_PACK_FORMAT = 46;
     private static final int MAX_PACK_FORMAT = 999;
-    /** Legacy option: Minecraft 1.21 (34) to 1.21.3 (42, so up to 45, the last format before 1.21.4). */
+    /** Legacy option: Minecraft 1.21 (34) to 1.21.5 (55, up to 62, the last format before 1.21.6). */
     private static final int LEGACY_MIN_PACK_FORMAT = 34;
-    private static final int LEGACY_MAX_PACK_FORMAT = MIN_PACK_FORMAT - 1;
+    private static final int LEGACY_MAX_PACK_FORMAT = 62;
     private static final String LEGACY_OVERLAY = "legacy";
     /** The vanilla disc every custom disc is based on (same as the plugin and the mod). */
     private static final String BASE_DISC = "music_disc_13";
@@ -113,6 +115,8 @@ public final class JavaPackBuilder {
                 if (legacy) {
                     writeJson(zip, LEGACY_OVERLAY + "/assets/minecraft/models/item/" + BASE_DISC + ".json",
                             legacyBaseDiscModel());
+                    writeJson(zip, LEGACY_OVERLAY + "/assets/minecraft/items/" + BASE_DISC + ".json",
+                            legacyBaseDiscItem());
                 }
                 // Ogg Vorbis is already compressed: storing it as is is faster and not bigger.
                 zip.setLevel(Deflater.NO_COMPRESSION);
@@ -167,6 +171,33 @@ public final class JavaPackBuilder {
         range.add(min);
         range.add(max);
         return range;
+    }
+
+    /**
+     * Minecraft 1.21.4 and 1.21.5: the base disc's item definition, sending custom_model_data from our base up to our
+     * model, anything else (real "13" discs) to the vanilla model.
+     */
+    private static JsonObject legacyBaseDiscItem() {
+        JsonObject ours = new JsonObject();
+        ours.addProperty("type", "minecraft:model");
+        ours.addProperty("model", SlotKeys.NAMESPACE + ":" + DISC_MODEL);
+        JsonObject entry = new JsonObject();
+        entry.addProperty("threshold", SlotKeys.LEGACY_MODEL_DATA_BASE);
+        entry.add("model", ours);
+        JsonArray entries = new JsonArray();
+        entries.add(entry);
+        JsonObject vanilla = new JsonObject();
+        vanilla.addProperty("type", "minecraft:model");
+        vanilla.addProperty("model", "minecraft:item/" + BASE_DISC);
+        JsonObject model = new JsonObject();
+        model.addProperty("type", "minecraft:range_dispatch");
+        model.addProperty("property", "minecraft:custom_model_data");
+        model.addProperty("index", 0);
+        model.add("entries", entries);
+        model.add("fallback", vanilla);
+        JsonObject root = new JsonObject();
+        root.add("model", model);
+        return root;
     }
 
     /**
