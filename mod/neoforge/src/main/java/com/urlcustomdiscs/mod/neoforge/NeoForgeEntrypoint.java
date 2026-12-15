@@ -24,8 +24,12 @@ public final class NeoForgeEntrypoint {
         UrlCustomDiscsMod.init();
         // Client mode messages. Optional: players without the mod can still connect (and are told to install it).
         modEventBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").optional()
-                .playToClient(DiscCatalogPayload.TYPE, DiscCatalogPayload.CODEC)
-                .playToClient(AudioChunkPayload.TYPE, AudioChunkPayload.CODEC)
+                // Before NeoForge 21.7 the client handlers are registered here (NeoForgeClient: only called in a
+                // player's game, so its client classes are never loaded on a dedicated server).
+                .playToClient(DiscCatalogPayload.TYPE, DiscCatalogPayload.CODEC,
+                        (payload, context) -> NeoForgeClient.onCatalog(payload))
+                .playToClient(AudioChunkPayload.TYPE, AudioChunkPayload.CODEC,
+                        (payload, context) -> NeoForgeClient.onChunk(payload))
                 .playToServer(AudioRequestPayload.TYPE, AudioRequestPayload.CODEC,
                         (payload, context) -> UrlCustomDiscsMod.onAudioRequest((ServerPlayer) context.player(), payload)));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> UrlCustomDiscsMod.onServerTick(event.getServer()));
