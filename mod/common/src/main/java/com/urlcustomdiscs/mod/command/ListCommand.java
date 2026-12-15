@@ -67,8 +67,8 @@ public final class ListCommand implements SubCommand {
         for (Disc disc : all.subList(from, Math.min(from + PAGE_SIZE, all.size()))) {
             String command = "/customdisc give " + CommandContextSupport.quoteIfNeeded(disc.displayName());
             messages.send(source, messages.get(MessageKey.LIST_ENTRY, support.placeholders(disc, source))
-                    .withStyle(style -> style.withClickEvent(new ClickEvent.SuggestCommand(command))
-                            .withHoverEvent(new HoverEvent.ShowText(messages.get(MessageKey.LIST_HOVER)))));
+                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, messages.get(MessageKey.LIST_HOVER)))));
         }
 
         if (page < pages) {

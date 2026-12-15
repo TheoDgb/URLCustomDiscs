@@ -152,7 +152,7 @@ public final class MiniText {
         }
         if (name.equals("hover") && parts.size() > 2 && parts.get(1).equalsIgnoreCase("show_text")) {
             Component hover = depth < MAX_DEPTH ? parse(parts.get(2), tags, depth + 1) : Component.literal(parts.get(2));
-            open.push(new Open(name, current.withHoverEvent(new HoverEvent.ShowText(hover))));
+            open.push(new Open(name, current.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover))));
             return true;
         }
         Optional<TextColor> color = color(name);
@@ -205,10 +205,11 @@ public final class MiniText {
     private static ClickEvent click(String action, String value) {
         try {
             return switch (action) {
-                case "open_url" -> new ClickEvent.OpenUrl(URI.create(value));
-                case "run_command" -> new ClickEvent.RunCommand(value);
-                case "suggest_command" -> new ClickEvent.SuggestCommand(value);
-                case "copy_to_clipboard" -> new ClickEvent.CopyToClipboard(value);
+                // Before 1.21.5: one ClickEvent class with an action. URI.create still rejects invalid URLs.
+                case "open_url" -> new ClickEvent(ClickEvent.Action.OPEN_URL, URI.create(value).toString());
+                case "run_command" -> new ClickEvent(ClickEvent.Action.RUN_COMMAND, value);
+                case "suggest_command" -> new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, value);
+                case "copy_to_clipboard" -> new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, value);
                 default -> null;
             };
         } catch (IllegalArgumentException e) {

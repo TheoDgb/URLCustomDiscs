@@ -46,10 +46,10 @@ import java.util.zip.ZipOutputStream;
 public final class JavaPackBuilder {
 
     /**
-     * Resource pack format of Minecraft 1.21.5 (55), the oldest version the plugin or the mod supports (item model
+     * Resource pack format of Minecraft 1.21.4 (46), the oldest version the plugin or the mod supports (item model
      * definitions in assets/.../items/ need 1.21.4). No upper limit: the pack only uses long-stable features.
      */
-    private static final int MIN_PACK_FORMAT = 55;
+    private static final int MIN_PACK_FORMAT = 46;
     private static final int MAX_PACK_FORMAT = 999;
 
     private static final String ASSETS = "assets/" + SlotKeys.NAMESPACE + "/";

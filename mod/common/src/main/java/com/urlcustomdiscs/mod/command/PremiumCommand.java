@@ -173,8 +173,8 @@ public final class PremiumCommand implements SubCommand {
         boolean kofi = code != null && code.isJsonPrimitive() && url != null && url.isJsonPrimitive() && !url.getAsString().isBlank();
         String codeText = kofi ? code.getAsString() : "";
         var codeTag = Placeholder.unparsed("code", codeText);
-        var copyTag = Placeholder.styling("copy_code", style -> style.withClickEvent(new ClickEvent.CopyToClipboard(codeText))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy"))));
+        var copyTag = Placeholder.styling("copy_code", style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, codeText))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy"))));
 
         JsonElement premium = status.get("premium");
         if (premium != null && premium.isJsonObject()) {
@@ -183,8 +183,8 @@ public final class PremiumCommand implements SubCommand {
         } else if (kofi) {
             messages.send(source, MessageKey.PREMIUM_OFFER,
                     Placeholder.styling("kofi_link", style -> style
-                            .withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create(url.getAsString())))
-                            .withHoverEvent(new HoverEvent.ShowText(Component.literal(url.getAsString())))));
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url.getAsString()))
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(url.getAsString())))));
         }
         if (kofi) {
             messages.send(source, MessageKey.PREMIUM_CODE, codeTag, copyTag);
