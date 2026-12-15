@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -33,8 +34,7 @@ public final class URLCustomDiscsBootstrap implements PluginBootstrap {
         Map<Integer, String> namesBySlot = loadNamesBySlot(context);
 
         try {
-            // plugins/URLCustomDiscs -> the server folder.
-            Path world = SlotDatapack.worldFolder(context.getDataDirectory().toAbsolutePath().getParent().getParent());
+            Path world = mainWorldFolder();
             SlotDatapack.write(world, namesBySlot);
             context.getLogger().info("Wrote {} jukebox song slots to {}.", JukeboxSlots.SLOT_COUNT,
                     world.resolve("datapacks").resolve(SlotDatapack.FOLDER_NAME));
@@ -43,6 +43,21 @@ public final class URLCustomDiscsBootstrap implements PluginBootstrap {
         }
 
         installGeyserMapping(context);
+    }
+
+    /** Where the server will look for the datapacks (see SlotDatapack#worldFolder). */
+    private static Path mainWorldFolder() throws IOException {
+        Path serverRoot = Path.of("").toAbsolutePath();
+        File bukkitYml = serverRoot.resolve(SlotDatapack.option(serverArgs(), "--bukkit-settings").orElse("bukkit.yml")).toFile();
+        String container = bukkitYml.isFile()
+                ? YamlConfiguration.loadConfiguration(bukkitYml).getString("settings.world-container")
+                : null;
+        return SlotDatapack.worldFolder(serverRoot, container, serverArgs());
+    }
+
+    /** The server's own arguments (after the jar or main class), empty if the system does not give them. */
+    private static List<String> serverArgs() {
+        return SlotDatapack.serverArgs(ProcessHandle.current().info().arguments().map(List::of).orElse(List.of()));
     }
 
     /**

@@ -11,7 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Stream;
 
@@ -34,19 +36,80 @@ public final class SlotDatapack {
     }
 
     /**
-     * The main world folder: {@code level-name} of server.properties ("world" by default), next to the plugins
-     * folder. (A world container set in bukkit.yml or on the command line is not supported.)
+     * The main world folder, where Minecraft reads the datapacks of every world and dimension, found as the server
+     * does (the server API is not ready yet when this runs):
+     * <ul>
+     *   <li>world container: {@code --world-container} / {@code --world-dir} / {@code --universe} / {@code -W} on
+     *       the command line, else {@code settings.world-container} in bukkit.yml, else the server folder;</li>
+     *   <li>world name: {@code --level-name} / {@code --world} / {@code -w} on the command line, else
+     *       {@code level-name} in server.properties ({@code --config} / {@code -c} if moved), else "world".</li>
+     * </ul>
+     *
+     * @param serverRoot the server's working folder, where relative paths start
+     * @param bukkitWorldContainer {@code settings.world-container} of bukkit.yml, or null
+     * @param args the server's command-line arguments
      */
-    public static Path worldFolder(Path serverRoot) throws IOException {
-        Properties properties = new Properties();
-        Path file = serverRoot.resolve("server.properties");
-        if (Files.isRegularFile(file)) {
-            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-                properties.load(reader);
+    public static Path worldFolder(Path serverRoot, String bukkitWorldContainer, List<String> args) throws IOException {
+        String container = option(args, "--world-container", "--world-dir", "--universe", "-W")
+                .orElse(bukkitWorldContainer);
+        Path worlds = container == null || container.isBlank() ? serverRoot : serverRoot.resolve(container.trim());
+
+        Optional<String> levelName = option(args, "--level-name", "--world", "-w");
+        if (levelName.isEmpty()) {
+            Path file = serverRoot.resolve(option(args, "--config", "-c").orElse("server.properties"));
+            Properties properties = new Properties();
+            if (Files.isRegularFile(file)) {
+                try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                    properties.load(reader);
+                }
+            }
+            levelName = Optional.ofNullable(properties.getProperty("level-name"));
+        }
+        String name = levelName.map(String::trim).filter(n -> !n.isEmpty()).orElse("world");
+        return worlds.resolve(name);
+    }
+
+    /**
+     * The server's arguments among the whole java command line (JVM options first): what follows "-jar <file>", or
+     * the main class (the first argument that is neither an option nor the value of a class/module path option).
+     */
+    public static List<String> serverArgs(List<String> javaArgs) {
+        for (int i = 0; i < javaArgs.size(); i++) {
+            String arg = javaArgs.get(i);
+            if (arg.equals("-jar")) {
+                return javaArgs.subList(Math.min(i + 2, javaArgs.size()), javaArgs.size());
+            }
+            if (List.of("-cp", "-classpath", "--class-path", "-p", "--module-path", "-m", "--module").contains(arg)) {
+                i++; // skip the option's value
+                continue;
+            }
+            if (!arg.startsWith("-")) {
+                return javaArgs.subList(i + 1, javaArgs.size());
             }
         }
-        String levelName = properties.getProperty("level-name", "world").trim();
-        return serverRoot.resolve(levelName.isEmpty() ? "world" : levelName);
+        return List.of();
+    }
+
+    /**
+     * Value of the first of these options on the command line: "--name value", "--name=value", "-x value" or
+     * "-xvalue" (as the server's option parser accepts them).
+     */
+    public static Optional<String> option(List<String> args, String... names) {
+        for (int i = 0; i < args.size(); i++) {
+            String arg = args.get(i);
+            for (String name : names) {
+                if (arg.equals(name) && i + 1 < args.size()) {
+                    return Optional.of(args.get(i + 1));
+                }
+                if (name.startsWith("--") && arg.startsWith(name + "=")) {
+                    return Optional.of(arg.substring(name.length() + 1));
+                }
+                if (!name.startsWith("--") && arg.startsWith(name) && arg.length() > name.length()) {
+                    return Optional.of(arg.substring(name.length()));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /** Replaces {@code <world>/datapacks/urlcustomdiscs} with the 512 slots. */
