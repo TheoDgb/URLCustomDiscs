@@ -12,7 +12,7 @@ import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import com.urlcustomdiscs.mod.message.text.Placeholder;
 
@@ -241,7 +241,7 @@ public final class ClientDiscs {
     // ---- What the mixins ask ----
 
     /** The sound event of one of our slots, or null when this server does not use client mode for it. */
-    public static WeighedSoundEvents soundEvent(Identifier id) {
+    public static WeighedSoundEvents soundEvent(ResourceLocation id) {
         if (!active || !SlotKeys.NAMESPACE.equals(id.getNamespace()) || !id.getPath().startsWith("slot_")) {
             return null;
         }
@@ -252,24 +252,24 @@ public final class ClientDiscs {
         return soundEvents.computeIfAbsent(slot, number -> {
             WeighedSoundEvents event = newSoundEvents(id);
             // Streamed like the vanilla discs, heard up to 16 blocks times the jukebox's volume (64 blocks).
-            event.addSound(new Sound(Identifier.fromNamespaceAndPath(SlotKeys.NAMESPACE, SOUND_PREFIX + number),
+            event.addSound(new Sound(ResourceLocation.fromNamespaceAndPath(SlotKeys.NAMESPACE, SOUND_PREFIX + number),
                 ConstantFloat.of(1f), ConstantFloat.of(1f), 1, Sound.Type.FILE, true, false, 16));
             return event;
         });
     }
 
     /**
-     * A sound event with no subtitle. Its constructor changed in 26.4 ((Identifier, String) before,
+     * A sound event with no subtitle. Its constructor changed in 26.4 ((ResourceLocation, String) before,
      * (Component) since): found by reflection so the same code runs on every 26.x version.
      */
-    private static WeighedSoundEvents newSoundEvents(Identifier id) {
+    private static WeighedSoundEvents newSoundEvents(ResourceLocation id) {
         try {
             for (java.lang.reflect.Constructor<?> constructor : WeighedSoundEvents.class.getConstructors()) {
                 Class<?>[] types = constructor.getParameterTypes();
                 if (types.length == 1) {
                     return (WeighedSoundEvents) constructor.newInstance(new Object[]{null});
                 }
-                if (types.length == 2 && types[0] == Identifier.class) {
+                if (types.length == 2 && types[0] == ResourceLocation.class) {
                     return (WeighedSoundEvents) constructor.newInstance(id, null);
                 }
             }
@@ -280,12 +280,12 @@ public final class ClientDiscs {
     }
 
     /** Whether this stream path is one of our slot sounds (urlcustomdiscs:sounds/client/slot_N.ogg). */
-    public static boolean isOurStream(Identifier path) {
+    public static boolean isOurStream(ResourceLocation path) {
         return SlotKeys.NAMESPACE.equals(path.getNamespace()) && path.getPath().startsWith(STREAM_PATH_PREFIX);
     }
 
     /** Opens the slot's cached file (sound thread). A file still downloading plays as silence. */
-    public static AudioStream openStream(Identifier path) throws IOException {
+    public static AudioStream openStream(ResourceLocation path) throws IOException {
         String rest = path.getPath().substring(STREAM_PATH_PREFIX.length());
         int slotNumber = parseSlot(rest.endsWith(".ogg") ? rest.substring(0, rest.length() - 4) : rest);
         Slot slot = slots.get(slotNumber);

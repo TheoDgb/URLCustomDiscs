@@ -3,7 +3,7 @@ package com.urlcustomdiscs.mod.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +14,7 @@ public record AudioRequestPayload(List<byte[]> hashes) implements CustomPacketPa
     public static final int MAX_HASHES = DiscCatalogPayload.MAX_ENTRIES;
 
     public static final Type<AudioRequestPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("urlcustomdiscs", "request"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath("urlcustomdiscs", "request"));
     public static final StreamCodec<FriendlyByteBuf, AudioRequestPayload> CODEC =
             CustomPacketPayload.codec(AudioRequestPayload::write, AudioRequestPayload::read);
 

@@ -3,7 +3,7 @@ package com.urlcustomdiscs.mod.disc;
 import com.urlcustomdiscs.jukebox.SlotKeys;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.JukeboxSong;
 
@@ -16,8 +16,8 @@ public final class ModSlots {
     private ModSlots() {
     }
 
-    public static Identifier id(int slot) {
-        return Identifier.fromNamespaceAndPath(SlotKeys.NAMESPACE, SlotKeys.path(slot));
+    public static ResourceLocation id(int slot) {
+        return ResourceLocation.fromNamespaceAndPath(SlotKeys.NAMESPACE, SlotKeys.path(slot));
     }
 
     public static ResourceKey<JukeboxSong> songKey(int slot) {

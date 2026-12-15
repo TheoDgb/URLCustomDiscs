@@ -29,10 +29,10 @@ public final class DiscLengths {
             return OptionalLong.empty();
         }
         var key = song.unwrapKey();
-        if (key.isEmpty() || !SlotKeys.NAMESPACE.equals(key.get().identifier().getNamespace())) {
+        if (key.isEmpty() || !SlotKeys.NAMESPACE.equals(key.get().location().getNamespace())) {
             return OptionalLong.empty();
         }
-        int slot = slot(key.get().identifier().getPath());
+        int slot = slot(key.get().location().getPath());
         ModServices services = UrlCustomDiscsMod.services();
         if (slot < 0 || services == null) {
             return OptionalLong.empty();

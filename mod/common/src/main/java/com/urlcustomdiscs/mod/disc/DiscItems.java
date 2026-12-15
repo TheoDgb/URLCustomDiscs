@@ -5,7 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.EitherHolder;
@@ -61,7 +61,7 @@ public final class DiscItems {
         }
         // 1.21.11: the song is an EitherHolder (a holder or only its key), whose key is all we need.
         return playable.song().key().map(key -> {
-            Identifier id = key.identifier();
+            ResourceLocation id = key.location();
             if (!SlotKeys.NAMESPACE.equals(id.getNamespace()) || !id.getPath().startsWith(SLOT_PREFIX)) {
                 return OptionalInt.empty();
             }

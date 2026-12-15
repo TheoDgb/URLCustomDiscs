@@ -18,9 +18,14 @@ repositories {
 
 dependencies {
     // Fabric and NeoForge both ship Mixin, so the common code can use it (versions: MultiLoader Template).
-    compileOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7')
+    // Not transitive: only the annotations are needed, and Minecraft 1.21.9 pins older ASM versions (strictly).
+    compileOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7') { transitive = false }
     // core (packs, conversion, API client) is compiled into each loader's jar, see multiloader-loader.
-    compileOnly(project(':core'))
+    // Gson and SLF4J come from Minecraft, which pins its own versions (strictly) in 1.21.9.
+    compileOnly(project(':core')) {
+        exclude group: 'com.google.code.gson'
+        exclude group: 'org.slf4j'
+    }
     // Shipped inside each loader's jar (see multiloader-loader: bundled).
     compileOnly("org.yaml:snakeyaml:${snakeyaml_version}")
     compileOnly("org.geysermc.geyser:api:${geyser_api_version}")

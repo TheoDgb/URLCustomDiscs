@@ -3,9 +3,6 @@ package com.urlcustomdiscs.mod.permission;
 import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.mod.config.ModConfig;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.PermissionSet;
 
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -18,28 +15,32 @@ import java.util.function.Supplier;
  */
 public final class ModPermissions {
 
+    /** Minecraft's operator levels (before 1.21.11, plain numbers): everyone, and operators of level 2 (/give). */
+    private static final int ALL = 0;
+    private static final int GAMEMASTERS = 2;
+
     public enum Action {
-        USE("use", PermissionLevel.ALL),
-        CREATE_URL("create.url", PermissionLevel.ALL),
-        LIST("list", PermissionLevel.ALL),
-        INFO("info", PermissionLevel.ALL),
-        CREATE_FILE("create.file", PermissionLevel.GAMEMASTERS),
-        GIVE("give", PermissionLevel.GAMEMASTERS),
-        RENAME("rename", PermissionLevel.GAMEMASTERS),
-        DELETE("delete", PermissionLevel.GAMEMASTERS),
-        PREMIUM("premium", PermissionLevel.GAMEMASTERS),
-        TOOLS("tools", PermissionLevel.GAMEMASTERS),
-        RELOAD("reload", PermissionLevel.GAMEMASTERS),
-        OVERWRITE_OTHERS("overwrite.others", PermissionLevel.GAMEMASTERS),
-        DEBUG("debug", PermissionLevel.GAMEMASTERS);
+        USE("use", ALL),
+        CREATE_URL("create.url", ALL),
+        LIST("list", ALL),
+        INFO("info", ALL),
+        CREATE_FILE("create.file", GAMEMASTERS),
+        GIVE("give", GAMEMASTERS),
+        RENAME("rename", GAMEMASTERS),
+        DELETE("delete", GAMEMASTERS),
+        PREMIUM("premium", GAMEMASTERS),
+        TOOLS("tools", GAMEMASTERS),
+        RELOAD("reload", GAMEMASTERS),
+        OVERWRITE_OTHERS("overwrite.others", GAMEMASTERS),
+        DEBUG("debug", GAMEMASTERS);
 
         /** Namespace of every node: urlcustomdiscs.create.url... */
         public static final String NAMESPACE = "urlcustomdiscs";
 
         private final String path;
-        private final PermissionLevel defaultLevel;
+        private final int defaultLevel;
 
-        Action(String path, PermissionLevel defaultLevel) {
+        Action(String path, int defaultLevel) {
             this.path = path;
             this.defaultLevel = defaultLevel;
         }
@@ -55,15 +56,13 @@ public final class ModPermissions {
         }
 
         /** Who has it when no permission mod decides: operators of this level or higher. */
-        public PermissionLevel defaultLevel() {
+        public int defaultLevel() {
             return defaultLevel;
         }
 
         /** The default, with Minecraft's own operator levels. */
-        public boolean hasByDefault(PermissionSet permissions) {
-            // Same check as Minecraft's own command levels (Commands.LEVEL_*, removed in 26.4).
-            return defaultLevel == PermissionLevel.ALL
-                || permissions.hasPermission(new Permission.HasCommandLevel(defaultLevel));
+        public boolean hasByDefault(CommandSourceStack source) {
+            return defaultLevel == ALL || source.hasPermission(defaultLevel);
         }
     }
 
@@ -71,7 +70,7 @@ public final class ModPermissions {
     @FunctionalInterface
     public interface PermissionHook {
         /** Operator levels only (no permission API on this loader). */
-        PermissionHook OPERATOR_LEVELS = (source, action) -> action.hasByDefault(source.permissions());
+        PermissionHook OPERATOR_LEVELS = (source, action) -> action.hasByDefault(source);
 
         boolean has(CommandSourceStack source, Action action);
 
@@ -97,7 +96,7 @@ public final class ModPermissions {
             return hook.has(source, action);
         } catch (RuntimeException e) {
             // The permission API is not ready (or a permission mod failed): Minecraft's levels still apply.
-            return action.hasByDefault(source.permissions());
+            return action.hasByDefault(source);
         }
     }
 

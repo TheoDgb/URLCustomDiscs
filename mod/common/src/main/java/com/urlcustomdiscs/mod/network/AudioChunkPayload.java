@@ -3,7 +3,7 @@ package com.urlcustomdiscs.mod.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** Client mode, server to player: one piece of an audio file, sent in order from the start. */
 public record AudioChunkPayload(byte[] hash, long totalSize, long offset, byte[] data) implements CustomPacketPayload {
@@ -12,7 +12,7 @@ public record AudioChunkPayload(byte[] hash, long totalSize, long offset, byte[]
     public static final int MAX_DATA = 128 * 1024;
 
     public static final Type<AudioChunkPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("urlcustomdiscs", "chunk"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath("urlcustomdiscs", "chunk"));
     public static final StreamCodec<FriendlyByteBuf, AudioChunkPayload> CODEC =
             CustomPacketPayload.codec(AudioChunkPayload::write, AudioChunkPayload::read);
 

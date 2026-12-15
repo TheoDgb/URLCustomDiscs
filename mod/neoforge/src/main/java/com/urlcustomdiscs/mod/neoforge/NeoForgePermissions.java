@@ -22,7 +22,7 @@ final class NeoForgePermissions {
     static {
         for (ModPermissions.Action action : ModPermissions.Action.values()) {
             NODES.put(action, new PermissionNode<>(ModPermissions.Action.NAMESPACE, action.path(), PermissionTypes.BOOLEAN,
-                    (player, uuid, context) -> player != null && action.hasByDefault(player.createCommandSourceStack().permissions())));
+                    (player, uuid, context) -> player != null && action.hasByDefault(player.createCommandSourceStack())));
         }
     }
 
@@ -37,7 +37,7 @@ final class NeoForgePermissions {
     static boolean has(CommandSourceStack source, ModPermissions.Action action) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            return action.hasByDefault(source.permissions());
+            return action.hasByDefault(source);
         }
         return PermissionAPI.getPermission(player, NODES.get(action));
     }

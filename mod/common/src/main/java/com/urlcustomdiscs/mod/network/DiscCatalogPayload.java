@@ -3,7 +3,7 @@ package com.urlcustomdiscs.mod.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +19,7 @@ public record DiscCatalogPayload(int protocol, List<Entry> entries) implements C
     public static final int MAX_ENTRIES = 512;
 
     public static final Type<DiscCatalogPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("urlcustomdiscs", "catalog"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath("urlcustomdiscs", "catalog"));
     public static final StreamCodec<FriendlyByteBuf, DiscCatalogPayload> CODEC =
             CustomPacketPayload.codec(DiscCatalogPayload::write, DiscCatalogPayload::read);
 
