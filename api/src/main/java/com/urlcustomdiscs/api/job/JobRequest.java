@@ -25,11 +25,12 @@ import java.util.Set;
  *   "audio":   { "disc": "no_surprises", "mode": "stereo", "upload": "<id from POST /v3/uploads>" },
  *           or { "disc": "no_surprises", "mode": "mono", "url": "https://example.com/song.mp3" },
  *           or absent (rename, delete, Bedrock switched on or off)
- *   "bedrock": true
+ *   "bedrock": true,
+ *   "legacy":  true      (optional: the server runs Minecraft 1.21 to 1.21.3, see JavaPackBuilder)
  * }
  * }</pre>
  */
-public record JobRequest(List<DiscEntry> discs, Optional<Audio> audio, boolean bedrock) {
+public record JobRequest(List<DiscEntry> discs, Optional<Audio> audio, boolean bedrock, boolean legacy) {
 
     /** {@code mode}: only used by the Bedrock pack (stereo plays without 3D); "mono" when absent. */
     public record DiscEntry(String id, String name, int slot, AudioMode mode) {
@@ -80,7 +81,8 @@ public record JobRequest(List<DiscEntry> discs, Optional<Audio> audio, boolean b
         }
 
         boolean bedrock = json.has("bedrock") && json.get("bedrock").isJsonPrimitive() && json.get("bedrock").getAsBoolean();
-        return new JobRequest(List.copyOf(discs), audio, bedrock);
+        boolean legacy = json.has("legacy") && json.get("legacy").isJsonPrimitive() && json.get("legacy").getAsBoolean();
+        return new JobRequest(List.copyOf(discs), audio, bedrock, legacy);
     }
 
     private static Audio parseAudio(JsonObject audio, Set<String> ids) throws ApiException {

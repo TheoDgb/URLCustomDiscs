@@ -14,6 +14,12 @@ public final class SlotKeys {
     public static final String NAMESPACE = "urlcustomdiscs";
     public static final int SLOT_COUNT = 512;
 
+    /**
+     * Minecraft 1.21 to 1.21.3 (no item_model component): a disc carries custom_model_data = this + its slot, and the
+     * pack's legacy overlay shows our model for every value from here up (see JavaPackBuilder).
+     */
+    public static final int LEGACY_MODEL_DATA_BASE = 1_000_000;
+
     /** Shown on Bedrock (which cannot read our translations) for slots that were empty at startup. */
     public static final String GENERIC_NAME = "Custom disc";
 
@@ -22,6 +28,11 @@ public final class SlotKeys {
 
     public static boolean isValid(int slot) {
         return slot >= 0 && slot < SLOT_COUNT;
+    }
+
+    /** custom_model_data of a disc for Minecraft 1.21 to 1.21.3. */
+    public static int legacyModelData(int slot) {
+        return LEGACY_MODEL_DATA_BASE + slot;
     }
 
     /** {@code slot_N}: path of the jukebox song, sound event and item model. */

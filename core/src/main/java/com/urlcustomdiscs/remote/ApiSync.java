@@ -69,6 +69,7 @@ public final class ApiSync {
     private final Path stateFile;
     private final Path tempDir;
     private final boolean bedrock;
+    private final boolean legacyPack;
     private final BedrockSink bedrockSink;
     private final Consumer<PublishedPack> javaPublisher;
     private final Logger logger;
@@ -88,6 +89,14 @@ public final class ApiSync {
      */
     public ApiSync(ApiClient client, Supplier<String> apiUrl, DiscService discs, Executor mainThread, Path stateFile,
                    Path tempDir, boolean bedrock, BedrockSink bedrockSink, Consumer<PublishedPack> javaPublisher, Logger logger) {
+        this(client, apiUrl, discs, mainThread, stateFile, tempDir, bedrock, false, bedrockSink, javaPublisher, logger);
+    }
+
+    /** @param legacyPack the server runs Minecraft 1.21 to 1.21.3: its Java pack needs the legacy overlay. */
+    public ApiSync(ApiClient client, Supplier<String> apiUrl, DiscService discs, Executor mainThread, Path stateFile,
+                   Path tempDir, boolean bedrock, boolean legacyPack, BedrockSink bedrockSink,
+                   Consumer<PublishedPack> javaPublisher, Logger logger) {
+        this.legacyPack = legacyPack;
         this.client = client;
         this.apiUrl = apiUrl;
         this.discs = discs;
@@ -334,6 +343,10 @@ public final class ApiSync {
     /** Fingerprint of a disc list and the Bedrock choice, remembered after each successful job. */
     private String stateHash(Desired desired) {
         StringBuilder text = new StringBuilder("bedrock=").append(bedrock).append('\n');
+        if (legacyPack) {
+            // Only when set: the fingerprint of every other server stays the same, so they do not resync.
+            text.append("legacy=true\n");
+        }
         for (Entry entry : desired.entries()) {
             text.append(entry.slot()).append('\t').append(entry.id()).append('\t').append(entry.name())
                     .append('\t').append(entry.mode().id()).append('\n');
@@ -396,6 +409,9 @@ public final class ApiSync {
             request.add("audio", audio);
         }
         request.addProperty("bedrock", bedrock);
+        if (legacyPack) {
+            request.addProperty("legacy", true);
+        }
 
         JsonObject job = submit(request);
         String id = job.get("job").getAsString();
