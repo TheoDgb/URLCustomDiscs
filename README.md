@@ -11,7 +11,7 @@
 </p>
 
 <p align="center"><b>Your own music discs, in game, from a simple link.</b><br>
-Paper 1.21.6 to 26.4 · Fabric & NeoForge 1.21 to 26.4 · Java and Bedrock players · Nothing to host
+Paper 1.21 to 26.4 · Fabric & NeoForge 1.21 to 26.4 · Java and Bedrock players · Nothing to host
 
 ---
 
@@ -52,7 +52,7 @@ It comes in two versions, with the same commands and the same discs:
 
 | | Paper server (plugin) | Modded server (mod) |
 |---|---|---|
-| Versions | Paper 1.21.6 or newer | Fabric or NeoForge, Minecraft 1.21 or newer |
+| Versions | Paper 1.21 or newer | Fabric or NeoForge, Minecraft 1.21 or newer |
 | File | `URLCustomDiscs.jar` | The file for your loader **and** your Minecraft version (Fabric also needs [Fabric API](https://modrinth.com/mod/fabric-api)) |
 | Put it in | `plugins/` | `mods/` |
 | Its files go to | `plugins/URLCustomDiscs/` | `config/urlcustomdiscs/` |
@@ -72,7 +72,7 @@ When players join, Minecraft asks them to download the pack; they just click **Y
 **Singleplayer?** Install the mod in your game and use the same command in your world (see [Client mode](#client-mode)).
 
 > [!NOTE]
-> For Minecraft 1.21 to 1.21.5 (plugin), use [URLCustomDiscs v2](https://github.com/TheoDgb/URLCustomDiscs/tree/legacy-spigot), in **self-hosted mode only**: the v2 API has been shut down.
+> For Spigot 1.21.x, use [URLCustomDiscs v2](https://github.com/TheoDgb/URLCustomDiscs/tree/legacy-spigot), in **self-hosted mode only**: the v2 API has been shut down.
 
 ## Creating discs
 

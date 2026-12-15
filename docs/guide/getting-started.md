@@ -5,7 +5,7 @@ Download URLCustomDiscs from [Modrinth](https://modrinth.com/plugin/url-custom-d
 :::tabs
 == Paper (plugin)
 
-**Needs:** Paper 1.21.6 or newer.
+**Needs:** Paper 1.21 or newer.
 
 1. Download `URLCustomDiscs.jar`.
 2. Put it in your server's `plugins/` folder.
@@ -53,6 +53,6 @@ When players join, Minecraft asks them to download the pack; they just click **Y
 
 Next: [Creating discs](/guide/creating-discs) explains which links work, mono or stereo, and how to use files from your computer.
 
-::: info Minecraft 1.21 to 1.21.5
-For Minecraft 1.21 to 1.21.5 (plugin), use [URLCustomDiscs v2](https://github.com/TheoDgb/URLCustomDiscs/tree/legacy-spigot), in **self-hosted mode only**: the v2 API has been shut down.
+::: info Spigot 1.21.x
+For Spigot 1.21.x, use [URLCustomDiscs v2](https://github.com/TheoDgb/URLCustomDiscs/tree/legacy-spigot), in **self-hosted mode only**: the v2 API has been shut down.
 :::
