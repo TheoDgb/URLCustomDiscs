@@ -41,12 +41,10 @@ public final class DiscItems {
         var song = registries.lookupOrThrow(Registries.JUKEBOX_SONG).getOrThrow(ModSlots.songKey(slot));
         ItemStack item = new ItemStack(Items.MUSIC_DISC_13);
         item.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(song), true));
-        // Before 1.21.4 there are no item model definitions: custom_model_data, and the legacy overlay of the pack
+        // Before 1.21.2 there is no item_model component (and before 1.21.4 no item model definitions):
+        // custom_model_data, and the legacy overlay of the pack
         // (or the mod's own assets in client mode) shows our model for it.
         item.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(SlotKeys.legacyModelData(slot)));
-        // A copy made by a 1.21.4+ version of the mod points to urlcustomdiscs:slot_N, a model 1.21.2 and 1.21.3 lack:
-        // back to the base disc's own model. (Removing the component would leave the item with no model at all.)
-        resetItemModel(item);
         item.set(DataComponents.ITEM_NAME, ModSlots.itemName(slot, displayName));
         CustomData.update(DataComponents.CUSTOM_DATA, item, tag -> {
             var data = tag.getCompound(DATA_KEY); // before 1.21.5: an empty tag when absent
@@ -88,7 +86,6 @@ public final class DiscItems {
     public static void neutralize(ItemStack item, Component name) {
         item.remove(DataComponents.JUKEBOX_PLAYABLE);
         item.remove(DataComponents.CUSTOM_MODEL_DATA);
-        resetItemModel(item);
         item.set(DataComponents.ITEM_NAME, name);
     }
 
@@ -96,17 +93,11 @@ public final class DiscItems {
     public static void update(HolderLookup.Provider registries, ItemStack item, int slot, String displayName) {
         var song = registries.lookupOrThrow(Registries.JUKEBOX_SONG).getOrThrow(ModSlots.songKey(slot));
         item.set(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(song), true));
-        // Before 1.21.4 there are no item model definitions: custom_model_data, and the legacy overlay of the pack
+        // Before 1.21.2 there is no item_model component (and before 1.21.4 no item model definitions):
+        // custom_model_data, and the legacy overlay of the pack
         // (or the mod's own assets in client mode) shows our model for it.
         item.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(SlotKeys.legacyModelData(slot)));
-        // A copy made by a 1.21.4+ version of the mod points to urlcustomdiscs:slot_N, a model 1.21.2 and 1.21.3 lack:
-        // back to the base disc's own model. (Removing the component would leave the item with no model at all.)
-        resetItemModel(item);
         item.set(DataComponents.ITEM_NAME, ModSlots.itemName(slot, displayName));
-    }
-
-    private static void resetItemModel(ItemStack item) {
-        item.set(DataComponents.ITEM_MODEL, item.getItem().components().get(DataComponents.ITEM_MODEL));
     }
 
     /** Whether the item already shows this name. */
