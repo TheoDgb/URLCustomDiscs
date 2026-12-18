@@ -11,7 +11,7 @@
 </p>
 
 <p align="center"><b>Your own music discs, in game, from a simple link.</b><br>
-Paper 1.21 to 26.4 · Fabric & NeoForge 1.21 to 26.4 · Java and Bedrock players · Nothing to host
+Paper 1.21 to 26.4.1 · Fabric & NeoForge 1.21 to 26.4.1 · Java and Bedrock players · Nothing to host
 
 ---
 
