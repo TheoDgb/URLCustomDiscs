@@ -27,6 +27,12 @@ permissions:
   urlcustomdiscs.create.file:
     description: Create a disc from a file on the server.
     default: op
+  urlcustomdiscs.create.mono:
+    description: Create mono discs (also needs create.url or create.file).
+    default: true
+  urlcustomdiscs.create.stereo:
+    description: Create stereo discs (also needs create.url or create.file). Stereo files are about twice as big.
+    default: true
   urlcustomdiscs.give:
     description: Give a custom disc to yourself or a player.
     default: op
@@ -64,6 +70,8 @@ permissions:
       urlcustomdiscs.use: true
       urlcustomdiscs.create.url: true
       urlcustomdiscs.create.file: true
+      urlcustomdiscs.create.mono: true
+      urlcustomdiscs.create.stereo: true
       urlcustomdiscs.give: true
       urlcustomdiscs.list: true
       urlcustomdiscs.info: true

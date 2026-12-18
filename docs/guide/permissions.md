@@ -8,6 +8,8 @@ With a permission plugin or mod such as **[LuckPerms](https://luckperms.net/)**,
 |---|---|---|
 | `urlcustomdiscs.use` | `help` and `version` | everyone |
 | `urlcustomdiscs.create.url` | Creating discs from links | everyone |
+| `urlcustomdiscs.create.mono` | Creating mono discs (with `create.url` or `create.file`) | everyone |
+| `urlcustomdiscs.create.stereo` | Creating stereo discs (with `create.url` or `create.file`) | everyone |
 | `urlcustomdiscs.list` | `list` | everyone |
 | `urlcustomdiscs.info` | `info` | everyone |
 | `urlcustomdiscs.create.file` | Creating discs from files in `import/` | op |
@@ -35,6 +37,12 @@ Stop regular players from creating discs:
 
 ```
 /lp group default permission set urlcustomdiscs.create.url false
+```
+
+Only allow mono discs (stereo files are about twice as big, and the resource pack has a size limit):
+
+```
+/lp group default permission set urlcustomdiscs.create.stereo false
 ```
 
 Give everything to an admin:

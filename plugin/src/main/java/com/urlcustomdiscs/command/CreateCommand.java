@@ -104,6 +104,8 @@ public final class CreateCommand implements SubCommand {
         var root = Commands.literal(name());
         for (AudioMode mode : AudioMode.values()) {
             root.then(Commands.literal(mode.id())
+                    // Only the modes the player may use are offered (create.mono / create.stereo).
+                    .requires(source -> source.getSender().hasPermission(Permissions.create(mode)))
                     .then(Commands.argument("name", StringArgumentType.string())
                             .then(Commands.argument("source", StringArgumentType.greedyString())
                                     .suggests((context, builder) -> suggestImportFiles(builder))
@@ -122,6 +124,10 @@ public final class CreateCommand implements SubCommand {
 
         if (!sender.hasPermission(isUrl ? Permissions.CREATE_URL : Permissions.CREATE_FILE)) {
             messages.send(sender, MessageKey.ERROR_NO_PERMISSION);
+            return 0;
+        }
+        if (!sender.hasPermission(Permissions.create(mode))) {
+            messages.send(sender, MessageKey.ERROR_NO_PERMISSION_MODE, Placeholder.unparsed("mode", mode.id()));
             return 0;
         }
         Optional<String> name = DiscNames.clean(rawName);
