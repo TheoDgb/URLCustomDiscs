@@ -111,6 +111,7 @@ public enum MessageKey {
 
     ERROR_PLAYER_ONLY("error.player-only"),
     ERROR_NO_PERMISSION("error.no-permission"),
+    ERROR_NO_PERMISSION_MODE("error.no-permission-mode"),
     ERROR_NOT_OWNER("error.not-owner"),
     ERROR_INVALID_NAME("error.invalid-name"),
     ERROR_NO_FREE_SLOT("error.no-free-slot"),
