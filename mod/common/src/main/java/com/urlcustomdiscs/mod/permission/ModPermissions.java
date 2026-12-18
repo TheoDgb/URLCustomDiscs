@@ -1,5 +1,6 @@
 package com.urlcustomdiscs.mod.permission;
 
+import com.urlcustomdiscs.disc.AudioMode;
 import com.urlcustomdiscs.disc.Disc;
 import com.urlcustomdiscs.mod.config.ModConfig;
 import net.minecraft.commands.CommandSourceStack;
@@ -21,6 +22,9 @@ public final class ModPermissions {
     public enum Action {
         USE("use", PermissionLevel.ALL),
         CREATE_URL("create.url", PermissionLevel.ALL),
+        // Also needed to create a disc in this audio mode (with create.url or create.file): stereo files are bigger.
+        CREATE_MONO("create.mono", PermissionLevel.ALL),
+        CREATE_STEREO("create.stereo", PermissionLevel.ALL),
         LIST("list", PermissionLevel.ALL),
         INFO("info", PermissionLevel.ALL),
         CREATE_FILE("create.file", PermissionLevel.GAMEMASTERS),
@@ -42,6 +46,11 @@ public final class ModPermissions {
         Action(String path, PermissionLevel defaultLevel) {
             this.path = path;
             this.defaultLevel = defaultLevel;
+        }
+
+        /** CREATE_MONO or CREATE_STEREO. */
+        public static Action create(AudioMode mode) {
+            return mode == AudioMode.STEREO ? CREATE_STEREO : CREATE_MONO;
         }
 
         /** "create.url" (the node without the namespace). */

@@ -137,6 +137,8 @@ item:
 error:
   player-only: "<prefix> <red>Only players can use this command.</red>"
   no-permission: "<prefix> <red>You don't have permission to do that.</red>"
+  # urlcustomdiscs.create.mono / urlcustomdiscs.create.stereo missing. <mode>: mono or stereo.
+  no-permission-mode: "<prefix> <red>You don't have permission to create <white><mode></white> discs.</red>"
   not-owner: "<prefix> <red><white><name></white> was created by another player.</red>"
   invalid-name: "<prefix> <red>A disc name must be 1 to 64 characters long.</red>"
   no-free-slot: "<prefix> <red>All disc slots are used. Delete a disc first.</red>"
