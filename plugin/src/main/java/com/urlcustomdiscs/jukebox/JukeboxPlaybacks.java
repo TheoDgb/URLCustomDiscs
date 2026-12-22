@@ -72,7 +72,7 @@ public final class JukeboxPlaybacks {
     }
 
     /**
-     * Called one tick after something may have changed a jukebox (click, hopper, dropper).
+     * Called one tick after something may have changed a jukebox (a song started, a player clicked it).
      *
      * @param freshInsert true when the jukebox was empty before, i.e. a disc may have just started.
      */
@@ -95,6 +95,22 @@ public final class JukeboxPlaybacks {
             }
             case VALID -> track(position, result.disc());
         }
+    }
+
+    /**
+     * Called one tick after a jukebox emitted the {@code jukebox_play} game event. Minecraft emits it
+     * when a song starts and then again every second while it plays, so a jukebox already tracked
+     * with the same disc is left alone: tracking it again would push its end back forever.
+     */
+    public void songPlaying(Block block) {
+        Playback current = playbacks.get(Position.of(block));
+        if (current != null && block.getState(false) instanceof Jukebox jukebox && jukebox.isPlaying()) {
+            DiscItemInspector.Result result = inspector.inspect(jukebox.getRecord());
+            if (result.state() == DiscItemInspector.State.VALID && result.disc().id().equals(current.discId())) {
+                return;
+            }
+        }
+        check(block, true);
     }
 
     /** Runs twice a second: stops the jukeboxes whose disc has ended. */
