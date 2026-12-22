@@ -5,6 +5,7 @@ import com.urlcustomdiscs.item.DiscItemRefresher;
 import com.urlcustomdiscs.jukebox.JukeboxPlaybacks;
 import com.urlcustomdiscs.message.MessageKey;
 import com.urlcustomdiscs.message.Messages;
+import org.bukkit.GameEvent;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -18,6 +19,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.GenericGameEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.JukeboxInventory;
 import org.bukkit.plugin.Plugin;
@@ -76,9 +78,15 @@ public final class JukeboxListener implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () -> playbacks.check(block, wasEmpty));
     }
 
-    /** Hoppers and droppers filling a jukebox. */
+    /** Hoppers and droppers filling or emptying a jukebox. */
     @EventHandler(ignoreCancelled = true)
     public void onMove(InventoryMoveItemEvent event) {
+        if (event.getSource() instanceof JukeboxInventory source && source.getLocation() != null) {
+            // A hopper below took the disc out: forget the playback.
+            Block block = source.getLocation().getBlock();
+            plugin.getServer().getScheduler().runTask(plugin, () -> playbacks.check(block, false));
+            return;
+        }
         if (!(event.getDestination() instanceof JukeboxInventory)) {
             return;
         }
@@ -91,6 +99,23 @@ public final class JukeboxListener implements Listener {
             Block block = location.getBlock();
             plugin.getServer().getScheduler().runTask(plugin, () -> playbacks.check(block, true));
         }
+    }
+
+    /**
+     * A jukebox started a song, whatever put the disc in: a player, a hopper, a dropper, the
+     * container above it (since Minecraft 26.4), or anything a later version adds. Minecraft emits
+     * this game event on every start (and every second while the song plays), so no playback is missed.
+     *
+     * <p>Not ignoreCancelled: cancelling a game event only silences sculk sensors, the song still plays.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJukeboxPlay(GenericGameEvent event) {
+        if (!GameEvent.JUKEBOX_PLAY.equals(event.getEvent())) {
+            return;
+        }
+        Block block = event.getLocation().getBlock();
+        // Look at the jukebox once the insertion is complete.
+        plugin.getServer().getScheduler().runTask(plugin, () -> playbacks.songPlaying(block));
     }
 
     @EventHandler
